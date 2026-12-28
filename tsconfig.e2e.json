@@ -1,13 +1,22 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ES2020",
     "types": [
       "node",
-      "@wdio/globals/types",
-      "@wdio/mocha-framework",
-      "wdio-obsidian-service"
-    ]
+      "mocha"
+    ],
+    "noEmit": true
   },
-  "include": ["tests/e2e/**/*.ts", "wdio.conf.mts"],
-  "exclude": ["node_modules"]
+  "include": [
+    "wdio.conf.mts",
+    "tests/e2e/**/*.ts",
+    "tests/e2e/**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }

@@ -8,21 +8,22 @@
 		"test": "pnpm run test:unit && pnpm run test:e2e",
 		"test:unit": "jest",
 		"test:unit:watch": "jest --watch",
-		"test:e2e": "pnpm run build && bash scripts/download-test-plugins.sh && node qa-test-vault/generate.mjs && wdio run ./wdio.conf.mts",
-		"test:e2e:spec": "pnpm run build && bash scripts/download-test-plugins.sh && node qa-test-vault/generate.mjs && wdio run ./wdio.conf.mts --spec",
-		"download-test-plugins": "bash scripts/download-test-plugins.sh",
+		"test:e2e": "pnpm run build && pnpm run download-test-plugins && node qa-test-vault/generate.mjs && wdio run ./wdio.conf.mts",
+		"test:e2e:spec": "pnpm run build && pnpm run download-test-plugins && node qa-test-vault/generate.mjs && wdio run ./wdio.conf.mts --spec",
+		"download-test-plugins": "pnpm with-development-env ts-node scripts/download-test-plugins.ts",
 		"test:e2e:versions": "node scripts/show-e2e-versions.mjs",
 		"test:e2e:latest": "pnpm with-test-env pnpm run test:e2e",
 		"test:e2e:beta": "pnpm with-beta-test-env pnpm run test:e2e",
-		"open-qa": "sh ./scripts/open-qa.sh",
-		"open-qa-verbose": "sh ./scripts/open-qa.sh --verbose",
+		"open-qa": "pnpm with-development-env ts-node scripts/open-qa.ts",
+		"open-qa-verbose": "pnpm with-development-env ts-node scripts/open-qa.ts --verbose",
 		"build": "node esbuild.config.mjs production",
 		"internal-release": "pnpm with-release-env ts-node scripts/internal-release.ts",
 		"beta-release": "pnpm with-release-env ts-node scripts/run-release.ts",
 		"public-release": "pnpm with-release-env ts-node scripts/run-release.ts",
 		"with-test-env": "dotenv -e ./.env.test --",
 		"with-beta-test-env": "dotenv -e ./.env.test.beta --",
-		"with-release-env": "dotenv -e ./.env.release --"
+		"with-release-env": "dotenv -e ./.env.release --",
+		"with-development-env": "dotenv -e ./.env.development --"
 	},
 	"keywords": [],
 	"author": "",
@@ -39,19 +40,19 @@
 		"@types/react-dom": "^18.0.11",
 		"@types/semver": "^7.5.8",
 		"@types/sortablejs": "^1.15.8",
-		"@typescript-eslint/eslint-plugin": "5.29.0",
-		"@typescript-eslint/parser": "5.29.0",
+		"@typescript-eslint/eslint-plugin": "8.77.0",
+		"@typescript-eslint/parser": "8.77.0",
 		"babel-jest": "^29.7.0",
 		"builtin-modules": "3.3.0",
 		"dotenv-cli": "^11.0.0",
-		"esbuild": "0.14.47",
+		"esbuild": "0.15.17",
 		"execa": "^9.6.1",
 		"jest": "^29.7.0",
 		"jest-environment-jsdom": "^29.7.0",
 		"obsidian": "^1.7.2",
 		"ts-node": "^10.9.2",
 		"tslib": "2.4.0",
-		"typescript": "4.7.4",
+		"typescript": "^5.9",
 		"wdio-obsidian-service": "^2.4.0",
 		"wdio-obsidian-reporter": "^2.4.0",
 		"@wdio/cli": "^9.24.0",
@@ -78,6 +79,12 @@
 		"react-sortablejs": "^6.1.4",
 		"semver": "^7.6.3",
 		"sortablejs": "^1.15.2",
-		"uuid": "^10.0.0"
-	}
+		"uuid": "^11.0.0"
+	},
+	"engines": {
+		"node": "^26.15.1",
+		"pnpm": "^12.31.0"
+	},
+	"packageManager": "pnpm@12.31.0"
+	
 }

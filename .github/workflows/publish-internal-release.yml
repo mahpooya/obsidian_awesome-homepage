@@ -1,111 +1,106 @@
 name: Publish internal release
-run-name: Internal Release by @${{ github.actor }} - ${{ github.event.head_commit.message }}
+run-name: Internal Release by @${{ github.actor }} - ${{ github.ref_name }}
 
 # TO AUTO PUBLISH THE RELEASE AS A PRERELEASE
 # 1. Update manifest-beta.json version if necessary
-# 2. npm run internal-release
+# 2. Run pnpm internal-release
 
 on:
   push:
     tags:
       - 'internal-test'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0 # otherwise, you will failed to push refs to dest repo
-        
-    - name: Use Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20.x' # You might need to adjust this value to your own version
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # otherwise, you will failed to push refs to dest repo
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
 
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26.x' # You might need to adjust this value to your own version
+          cache: pnpm
 
-    # Build the plugin
-    - name: Build
-      id: build
-      run: |
-        npm install
-        npm run build --if-present
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
+      - name: Build
+        run: pnpm run build
 
-    # Package the required files into a zip
-    # Using manifest-beta.json in place of manifest.json
-    - name: Package
-      run: |
-        mkdir ${{ github.event.repository.name }}
-        cp ./dist/manifest-beta.json ${{ github.event.repository.name }}/manifest.json
-        cp ./dist/main.js ${{ github.event.repository.name }}
-        cp ./dist/styles.css ${{ github.event.repository.name }}
-        cp README.md ${{ github.event.repository.name }}
-        zip -r ${{ github.event.repository.name }}.zip ${{ github.event.repository.name }}
+      # Package the required files into a zip.
+      # Use manifest-beta.json in place of manifest.json.
+      - name: Package
+        run: |
+          mkdir -p "${{ github.event.repository.name }}"
+          cp ./dist/manifest-beta.json "${{ github.event.repository.name }}/manifest.json"
+          cp ./dist/main.js "${{ github.event.repository.name }}/"
+          cp ./dist/styles.css "${{ github.event.repository.name }}/"
+          cp README.md "${{ github.event.repository.name }}/"
+          zip -r "${{ github.event.repository.name }}.zip" "${{ github.event.repository.name }}"
 
+      - name: Create Release
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: internal-test
+          release_name: internal-test
+          body: |
+            ### This is an internal release for testing. Do not install.
 
-    # Create the release on github
-    - name: Create Release
-      id: create_release
-      uses: actions/create-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: internal-test
-        release_name: internal-test
-        body: |
-          ### This is an internal release for testing. Do not install.
-          This will not install automatically through the plugin directory or through BRAT, and you shouldn't attempt to force it to install.
-          It is for internal testing only and may negatively impact your files.
-        draft: false
-        prerelease: true
+            This will not install automatically through the plugin directory or through BRAT, and you shouldn't attempt to force it to install.
 
+            It is for internal testing only and may negatively impact your files.
+          draft: false
+          prerelease: true
 
-    # Upload the packaged release file
-    - name: Upload zip file
-      id: upload-zip
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }}
-        asset_path: ./${{ github.event.repository.name }}.zip
-        asset_name: ${{ github.event.repository.name }}.zip
-        asset_content_type: application/zip
-    
-    # Upload the main.js
-    - name: Upload main.js
-      id: upload-main
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }} 
-        asset_path: ${{ github.event.repository.name }}/main.js
-        asset_name: main.js
-        asset_content_type: text/javascript
-    
-    # Upload the manifest.json
-    - name: Upload manifest.json
-      id: upload-manifest
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }} 
-        asset_path: ${{ github.event.repository.name }}/manifest.json
-        asset_name: manifest.json
-        asset_content_type: application/json
-    
-    # Upload the style.css
-    - name: Upload styles.css
-      id: upload-css
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ steps.create_release.outputs.upload_url }} 
-        asset_path: ${{ github.event.repository.name }}/styles.css
-        asset_name: styles.css
-        asset_content_type: text/css
+      - name: Upload zip file
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./${{ github.event.repository.name }}.zip
+          asset_name: ${{ github.event.repository.name }}.zip
+          asset_content_type: application/zip
+
+      - name: Upload main.js
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ${{ github.event.repository.name }}/main.js
+          asset_name: main.js
+          asset_content_type: text/javascript
+
+      - name: Upload manifest.json
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ${{ github.event.repository.name }}/manifest.json
+          asset_name: manifest.json
+          asset_content_type: application/json
+
+      - name: Upload styles.css
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ${{ github.event.repository.name }}/styles.css
+          asset_name: styles.css
+          asset_content_type: text/css

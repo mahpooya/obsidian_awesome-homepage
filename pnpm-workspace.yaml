@@ -1,0 +1,9 @@
+allowBuilds:
+  '@parcel/watcher': true
+  classic-level: true
+  edgedriver: true
+  esbuild: true
+  geckodriver: true
+permissions:
+  '@reduxjs/toolkit':
+    skills: [adopt-rtk-query, build-slices-and-selectors, debug-redux-toolkit-apps, design-state-ownership, handle-side-effects, migrate-to-modern-redux, modern-redux, redux-dataflow]
