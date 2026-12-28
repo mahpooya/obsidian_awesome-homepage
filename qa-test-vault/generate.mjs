@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates the E2E test vault for Project Browser.
+ * Generates the E2E test vault for Awesome Homepage.
  * Run: node qa-test-vault/generate.mjs
  * Or via: npm run test:e2e (runs this automatically)
  *
@@ -119,17 +119,17 @@ const PLUGIN_DATA_JSON = {
 };
 
 async function main() {
-  await ensureDir(join(VAULT_ROOT, ".obsidian/plugins/project-browser"));
+  await ensureDir(join(VAULT_ROOT, ".obsidian/plugins/awesome-homepage"));
   await ensureDir(join(VAULT_ROOT, "Project A"));
   await ensureDir(join(VAULT_ROOT, "Project B"));
 
   await write(".obsidian/app.json", JSON.stringify({ safeMode: false }));
   await write(
     ".obsidian/community-plugins.json",
-    JSON.stringify(["project-browser"])
+    JSON.stringify(["awesome-homepage"])
   );
   await write(
-    ".obsidian/plugins/project-browser/data.json",
+    ".obsidian/plugins/awesome-homepage/data.json",
     JSON.stringify(PLUGIN_DATA_JSON, null, 2)
   );
 

@@ -60,7 +60,7 @@ jobs:
           tag_name: ${{ github.ref_name }}
           release_name: ${{ github.ref_name }}
           body: |
-            This is a **beta pre-release** and can only be installed manually or through the BRAT plugin. [See beta installations here](https://github.com/daledesilva/obsidian_project-browser?tab=readme-ov-file#-installation).
+            This is a **beta pre-release** and can only be installed manually or through the BRAT plugin. [See beta installations here](https://github.com/mahpooya/obsidian_awesome-homepage?tab=readme-ov-file#-installation).
 
             ### Added this update:
             

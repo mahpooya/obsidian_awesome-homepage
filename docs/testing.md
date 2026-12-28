@@ -1,6 +1,6 @@
 # Testing
 
-This document describes the test setup for the Project Browser Obsidian plugin.
+This document describes the test setup for the Awesome Homepage Obsidian plugin.
 
 ## Why it exists
 

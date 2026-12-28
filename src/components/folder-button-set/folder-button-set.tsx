@@ -20,7 +20,7 @@ export const FolderButtonSet = (props: FolderButtonSetProps) => {
 
     return <>
         <div
-            className = 'project-browser_folder-set'
+            className = 'awesome-homepage_folder-set'
         >
             {cards}
         </div>

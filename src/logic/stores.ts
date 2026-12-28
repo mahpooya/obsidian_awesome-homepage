@@ -1,7 +1,7 @@
 import { LOCAL_STORAGE_PREFIX } from "src/constants";
 import { WritableAtom, atom, createStore, getDefaultStore } from 'jotai'
 import { atomWithStorage } from 'jotai/utils'
-import ProjectBrowserPlugin from "src/main";
+import AwesomeHomepagePlugin from "src/main";
 import { debug } from "src/utils/log-to-console";
 import { StateSettings, FolderSectionSettings } from "src/types/types-map";
 
@@ -9,7 +9,7 @@ import { StateSettings, FolderSectionSettings } from "src/types/types-map";
 /////////
 
 interface StaticGlobals {
-	plugin: ProjectBrowserPlugin,
+	plugin: AwesomeHomepagePlugin,
 }
 
 // TODO: When the plugin reloads this causes an error because the Jotai store is not properly cleaned up and then it is created again.
@@ -23,7 +23,7 @@ export function getGlobals(): StaticGlobals {
 	const store = getDefaultStore();
 	const globals = store.get(globalsAtom);
 	if(!globals) {
-		throw new Error(`Project Browser plugin globals isn't available yet`);
+		throw new Error(`Awesome Homepage plugin globals isn't available yet`);
 	}
 	return globals;
 }

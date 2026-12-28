@@ -52,7 +52,7 @@ export class MySettingsTab extends PluginSettingTab {
         button.onClick(() => {
             new ConfirmationModal({
                 title: 'Please confirm',
-                message: 'Revert all Project Browser settings to defaults??',
+                message: 'Revert all Awesome Homepage settings to defaults??',
                 confirmLabel: 'Reset settings',
                 confirmAction: async () => {
                     await this.plugin.resetSettings();
@@ -71,11 +71,11 @@ function insertMoreInfoLinks(containerEl: HTMLElement) {
 	sectionEl.createEl('p', { text: `For information on this plugin's development, visit the links below. Feel free to leave comments in the development diaries on YouTube.` });
 	const list = sectionEl.createEl('ul');
 	list.createEl('li').createEl('a', {
-		href: 'https://github.com/daledesilva/obsidian_project-browser/releases',
+		href: 'https://github.com/mahpooya/obsidian_awesome-homepage/releases',
 		text: 'Latest changes'
 	});
 	list.createEl('li').createEl('a', {
-		href: 'https://github.com/daledesilva/obsidian_project-browser',
+		href: 'https://github.com/mahpooya/obsidian_awesome-homepage',
 		text: 'Roadmap'
 	});
 	list.createEl('li').createEl('a', {
@@ -83,7 +83,7 @@ function insertMoreInfoLinks(containerEl: HTMLElement) {
 		text: 'Development diaries.'
 	});
 	list.createEl('li').createEl('a', {
-		href: 'https://github.com/daledesilva/obsidian_project-browser/issues',
+		href: 'https://github.com/mahpooya/obsidian_awesome-homepage/issues',
 		text: 'Request feature / Report bug.'
 	});
 }
@@ -96,7 +96,7 @@ function insertAccessSettings(containerEl: HTMLElement, refresh: Function) {
 	new Setting(sectionEl)
 		.setClass('ddc_pb_setting')
 		.setName('Replace empty tab')
-		.setDesc('Create a new, empty tab to access the Project Browser.')
+		.setDesc('Create a new, empty tab to access the Awesome Homepage.')
 		.addToggle((toggle) => {
 			toggle.setValue(plugin.settings.access.replaceNewTab);
 			toggle.onChange(async (value) => {
@@ -109,7 +109,7 @@ function insertAccessSettings(containerEl: HTMLElement, refresh: Function) {
 	new Setting(sectionEl)
 		.setClass('ddc_pb_setting')
 		.setName('Enable ribbon icon')
-		.setDesc('Click an icon in the Obsidian ribbon menu bar to open the Project Browser in a new tab.')
+		.setDesc('Click an icon in the Obsidian ribbon menu bar to open the Awesome Homepage in a new tab.')
 		.addToggle((toggle) => {
 			toggle.setValue(plugin.settings.access.enableRibbonIcon);
 			toggle.onChange(async (value) => {
@@ -122,7 +122,7 @@ function insertAccessSettings(containerEl: HTMLElement, refresh: Function) {
 	new Setting(sectionEl)
 		.setClass('ddc_pb_setting')
 		.setName('Enable command')
-		.setDesc('Run a command from the Command Palette at any time to open the Project Browser in a new tab.')
+		.setDesc('Run a command from the Command Palette at any time to open the Awesome Homepage in a new tab.')
 		.addToggle((toggle) => {
 			toggle.setValue(plugin.settings.access.enableCommand);
 			toggle.onChange(async (value) => {
@@ -135,7 +135,7 @@ function insertAccessSettings(containerEl: HTMLElement, refresh: Function) {
 	new Setting(sectionEl)
 		.setClass('ddc_pb_setting')
 		.setName('Launch folder')
-		.setDesc('Which folder should new Project Browser tabs open in.')
+		.setDesc('Which folder should new Awesome Homepage tabs open in.')
 		.addText((text) => {
 			text.setValue(plugin.settings.access.launchFolder);
 			text.inputEl.addEventListener( 'blur', (e) => {
@@ -149,7 +149,7 @@ function insertAccessSettings(containerEl: HTMLElement, refresh: Function) {
 	new Setting(sectionEl)
 		.setClass('ddc_pb_setting')
 		.setName('Use Aliases')
-		.setDesc(`Display the first alias of a file as it's name in the Project Browser if available.`)
+		.setDesc(`Display the first alias of a file as it's name in the Awesome Homepage if available.`)
 		.addToggle((toggle) => {
 			toggle.setValue(plugin.settings.useAliases);
 			toggle.onChange(async (value) => {
@@ -164,7 +164,7 @@ function insertStateSettings(containerEl: HTMLElement, refresh: Function) {
 	const {plugin} = getGlobals();
 	const sectionEl = containerEl.createDiv('ddc_pb_settings-section ddc_pb_controls-section');
 	sectionEl.createEl('h2', { text: 'States' });
-	sectionEl.createEl('p', { text: `This is the list of categories that Project Browser will help assign notes and group by in the Browser view. Add new states and drag them to reorder or delete.` });
+	sectionEl.createEl('p', { text: `This is the list of categories that Awesome Homepage will help assign notes and group by in the Browser view. Add new states and drag them to reorder or delete.` });
 	// sectionEl.createEl('p', { text: `Notes states will appear in reverse order in the Browser view so that more progressed notes are shown higher. Hidden states will not show.` });
 
 	new Setting(sectionEl)
@@ -239,7 +239,7 @@ function insertNoteSettings(containerEl: HTMLElement, refresh: Function) {
 	const {plugin} = getGlobals();
 	const sectionEl = containerEl.createDiv('ddc_pb_settings-section ddc_pb_controls-section');
 	sectionEl.createEl('h2', { text: 'Notes' });
-	sectionEl.createEl('p', { text: 'This section defines how Project Browser features are integrated on screen when your markdown notes display.' });
+	sectionEl.createEl('p', { text: 'This section defines how Awesome Homepage features are integrated on screen when your markdown notes display.' });
 	new Setting(sectionEl)
 		.setClass('ddc_pb_setting')
 		.setName('Show state menu in notes')

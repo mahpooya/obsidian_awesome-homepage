@@ -23,4 +23,4 @@ Edit `generate.mjs` to add folders, notes, or adjust plugin data. The script is 
 
 ## Pre-seeding
 
-`data.json` pre-seeds Project Browser settings to suppress onboarding notices. Add similar pre-seeds in `generate.mjs` for other plugins (e.g. `previousRelease` for Excalidraw) when needed.
+`data.json` pre-seeds Awesome Homepage settings to suppress onboarding notices. Add similar pre-seeds in `generate.mjs` for other plugins (e.g. `previousRelease` for Excalidraw) when needed.

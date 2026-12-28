@@ -23,7 +23,7 @@ export const FolderSet = (props: FolderSetProps) => {
 
     return <>
         <div
-            className = 'project-browser_folder-set'
+            className = 'awesome-homepage_folder-set'
         >
             {cards}
         </div>
@@ -48,7 +48,7 @@ export const NoteCardSet = (props: NoteCardSetProps) => {
 
     return <>
         <div
-            className = 'project-browser_card-set'
+            className = 'awesome-homepage_card-set'
         >
             {cards}
         </div>

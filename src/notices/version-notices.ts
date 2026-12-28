@@ -24,7 +24,7 @@ function showLatestChanges() {
     const {plugin} = getGlobals()
 
     const noticeBody = createNoticeTemplate(1,3);
-    noticeBody.createEl('h1').setText(`Changes in Project Browser v0.3.2`);
+    noticeBody.createEl('h1').setText(`Changes in Awesome Homepage v0.3.2`);
     // noticeBody.createEl('p').setText(`Added:`);
     const listEl = noticeBody.createEl('ul');
     listEl.createEl('li').setText(`Added note priorities.`);
@@ -38,7 +38,7 @@ function showLatestChanges() {
     link.setText(`View release video`);
 
     noticeBody.createEl('h2').setText('Also...');
-    noticeBody.createEl('p').appendText('Multi-page projects are coming in version 0.4!');
+    noticeBody.createEl('p').appendText('Virtualized list is coming!');
 
     // Prevent clicking link from closing notice
     link.onClickEvent( e => e.stopPropagation())

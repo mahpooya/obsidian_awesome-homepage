@@ -42,7 +42,7 @@ export class NewFolderModal extends Modal {
 		// contentEl.createEl('p', {text: 'This will create a folder with the name you specify.'});
 		
         new Setting(contentEl)
-            .setClass('project-browser_setting')
+            .setClass('awesome-homepage_setting')
             .setName('Folder name')
             .addText((text) => {
                 text.setValue(this.name);
@@ -65,7 +65,7 @@ export class NewFolderModal extends Modal {
             });
 
 		new Setting(contentEl).addButton(cancelBtn => {
-			cancelBtn.setClass('project-browser_button');
+			cancelBtn.setClass('awesome-homepage_button');
 			cancelBtn.setButtonText('Cancel');
 			cancelBtn.onClick( () => {
                 this.rejectModal('cancelled');
@@ -73,7 +73,7 @@ export class NewFolderModal extends Modal {
 			})
 		})
 		.addButton( confirmBtn => {
-			confirmBtn.setClass('project-browser_button');
+			confirmBtn.setClass('awesome-homepage_button');
 			confirmBtn.setCta();
 			confirmBtn.setButtonText('Create folder');
 			confirmBtn.onClick( async () => {

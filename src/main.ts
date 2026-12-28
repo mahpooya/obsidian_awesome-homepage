@@ -2,7 +2,7 @@ import { Notice, Plugin } from 'obsidian';
 import { loadCardBrowserOnNewTab, registerCardBrowserView } from './views/card-browser-view/card-browser-view';
 import { registerMarkdownViewMods } from './views/markdown-view-mods/markdown-view-mods';
 import { registerSettingsTab } from './tabs/settings-tab/settings-tab';
-import { registerOpenProjectBrowserCommand, registerOpenProjectBrowserRibbonIcon } from './commands/open-project-browser';
+import { registerOpenAwesomeHomepageCommand, registerOpenAwesomeHomepageRibbonIcon } from './commands/open-awesome-homepage';
 import { migrateOutdatedSettings } from './types/plugin-settings-migrations';
 import { showOnboardingNotices_maybe } from './notices/onboarding-notices';
 import { DEFAULT_SETTINGS, PluginSettings } from './types/types-map';
@@ -14,7 +14,7 @@ import { registerCycleStateCommands } from './commands/cycle-state';
 /////////
 /////////
 
-export default class ProjectBrowserPlugin extends Plugin {
+export default class AwesomeHomepagePlugin extends Plugin {
 	settings: PluginSettings;
 	refreshFileDependantsTimeout: NodeJS.Timer;
 	fileDependants: {
@@ -40,8 +40,8 @@ export default class ProjectBrowserPlugin extends Plugin {
 		registerCycleStateCommands();
 
 		if(this.settings.access.replaceNewTab)		loadCardBrowserOnNewTab();
-		if(this.settings.access.enableRibbonIcon)	registerOpenProjectBrowserRibbonIcon();
-		if(this.settings.access.enableCommand)		registerOpenProjectBrowserCommand();
+		if(this.settings.access.enableRibbonIcon)	registerOpenAwesomeHomepageRibbonIcon();
+		if(this.settings.access.enableCommand)		registerOpenAwesomeHomepageCommand();
 
 		registerSettingsTab();
 		
@@ -84,7 +84,7 @@ export default class ProjectBrowserPlugin extends Plugin {
 	async resetSettings() {
 		this.settings = JSON.parse( JSON.stringify(DEFAULT_SETTINGS) );
 		this.saveSettings();
-		new Notice('Project Browser plugin settings reset');
+		new Notice('Awesome Homepage plugin settings reset');
 	}
 
 	/**

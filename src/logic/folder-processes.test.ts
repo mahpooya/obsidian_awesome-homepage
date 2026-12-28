@@ -1,7 +1,7 @@
 import { describe, expect, test, jest } from "@jest/globals";
 
 /**
- * Unit tests for folder-processes (0.1.3: folder settings file excluded from Project Browser).
+ * Unit tests for folder-processes (0.1.3: folder settings file excluded from Awesome Homepage).
  */
 describe("folder-processes", () => {
   describe("getSortedSectionsInFolder", () => {

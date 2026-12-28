@@ -1,10 +1,10 @@
 ---
-description: TypeScript and React code style for the Project Browser plugin
+description: TypeScript and React code style for the Awesome Homepage plugin
 globs: src/**/*.ts,src/**/*.tsx
 alwaysApply: false
 ---
 
-# TypeScript code style — Project Browser
+# TypeScript code style — Awesome Homepage
 
 - Two kinds of UI components exist in this project: React components (for the card browser view and related UI) and Obsidian HTML elements (using Obsidian's `createEl()` API and base classes like `Modal`, `PluginSettingTab` for settings, notices, and modals). Follow the existing pattern for each area.
 - Jotai for cross-component reactive state; Redux Toolkit for session-level state.

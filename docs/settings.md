@@ -1,6 +1,6 @@
 # Settings
 
-Reference for Project Browser plugin settings that affect display and behavior.
+Reference for Awesome Homepage plugin settings that affect display and behavior.
 
 ## Why it exists
 

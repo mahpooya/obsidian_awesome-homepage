@@ -1,7 +1,7 @@
 {
-	"name": "obsidian_project-browser",
-	"version": "0.3.2",
-	"description": "",
+	"name": "obsidian_awesome-homepage",
+	"version": "1.0.0",
+	"description": "Replaces your obsidian new tab window with an awesome browsable list of the files and folders in your vault.",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",

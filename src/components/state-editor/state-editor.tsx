@@ -37,7 +37,7 @@ export function insertStateEditor(containerEl: HTMLElement) {
 	// sectionEl.createEl('p', { text: `For information on this plugin's development, visit the links below. Feel free to leave comments in the development diaries on YouTube.` });
 	// const list = sectionEl.createEl('ul');
 	// list.createEl('li').createEl('a', {
-	// 	href: 'https://github.com/daledesilva/obsidian_project-browser',
+	// 	href: 'https://github.com/mahpooya/obsidian_awesome-homepage',
 	// 	text: 'Roadmap'
 	// });
 	// list.createEl('li').createEl('a', {
@@ -45,7 +45,7 @@ export function insertStateEditor(containerEl: HTMLElement) {
 	// 	text: 'Development Diaries.'
 	// });
 	// list.createEl('li').createEl('a', {
-	// 	href: 'https://github.com/daledesilva/obsidian_project-browser/issues',
+	// 	href: 'https://github.com/mahpooya/obsidian_awesome-homepage/issues',
 	// 	text: 'Request feature / Report bug.'
 	// });
 }

@@ -4,15 +4,15 @@
  * that call getGlobals().
  */
 
-import ProjectBrowserPlugin from 'src/main';
+import AwesomeHomepagePlugin from 'src/main';
 import { TFile, TFolder } from 'obsidian';
 import { setGlobals } from 'src/logic/stores';
 import { DEFAULT_SETTINGS, PluginSettings } from 'src/types/types-map';
 
 export function makePlugin(
   settingsOverrides?: Partial<PluginSettings>
-): ProjectBrowserPlugin {
-  const plugin = new ProjectBrowserPlugin();
+): AwesomeHomepagePlugin {
+  const plugin = new AwesomeHomepagePlugin();
   plugin.settings = { ...DEFAULT_SETTINGS, ...settingsOverrides } as PluginSettings;
   return plugin;
 }
@@ -34,7 +34,7 @@ export function makeTFolder(name = 'folder'): TFolder {
  * Pass a plugin or omit to use makePlugin().
  */
 export function setGlobalsForComponentTest(
-  plugin?: ProjectBrowserPlugin
+  plugin?: AwesomeHomepagePlugin
 ): void {
   setGlobals({ plugin: plugin ?? makePlugin() });
 }

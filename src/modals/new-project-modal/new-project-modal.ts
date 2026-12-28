@@ -43,7 +43,7 @@ export class NewProjectModal extends Modal {
         contentEl.createEl('p', {text: 'In the future this will be'});
 		
         new Setting(contentEl)
-            .setClass('project-browser_setting')
+            .setClass('awesome-homepage_setting')
             .setName('Project name')
             .addText((text) => {
                 text.setValue(this.name);
@@ -63,7 +63,7 @@ export class NewProjectModal extends Modal {
             });
 
 		new Setting(contentEl).addButton(cancelBtn => {
-			cancelBtn.setClass('project-browser_button');
+			cancelBtn.setClass('awesome-homepage_button');
 			cancelBtn.setButtonText('Cancel');
 			cancelBtn.onClick( () => {
                 this.rejectModal('cancelled');
@@ -71,7 +71,7 @@ export class NewProjectModal extends Modal {
 			})
 		})
 		.addButton( confirmBtn => {
-			confirmBtn.setClass('project-browser_button');
+			confirmBtn.setClass('awesome-homepage_button');
 			confirmBtn.setCta();
 			confirmBtn.setButtonText('Create project');
 			confirmBtn.onClick( () => this.initCreateProject() )

@@ -5,7 +5,7 @@
 
 const { Plugin } = require('./obsidianMock');
 
-class ProjectBrowserPlugin extends Plugin {
+class AwesomeHomepagePlugin extends Plugin {
   constructor() {
     super();
     this.settings = {};
@@ -17,4 +17,4 @@ class ProjectBrowserPlugin extends Plugin {
   refreshFileDependants() {}
 }
 
-module.exports = ProjectBrowserPlugin;
+module.exports = AwesomeHomepagePlugin;

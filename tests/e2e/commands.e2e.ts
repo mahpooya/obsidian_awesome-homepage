@@ -2,21 +2,21 @@ import { browser, expect } from "@wdio/globals";
 import { obsidianPage } from "wdio-obsidian-service";
 import { dismissBlockingPopups } from "./helpers/dismiss-popups";
 
-describe("Project Browser Commands", function () {
+describe("Awesome Homepage Commands", function () {
   before(async function () {
     await dismissBlockingPopups();
   });
 
   it("plugin is loaded", async function () {
     const loaded = await browser.executeObsidian(({ app }) => {
-      return !!app.plugins.plugins["project-browser"];
+      return !!app.plugins.plugins["awesome-homepage"];
     });
     expect(loaded).toBe(true);
   });
 
   it("command opens card browser view", async function () {
     await obsidianPage.openFile("Project A/note-1.md");
-    await browser.executeObsidianCommand("project-browser:open-project-browser");
+    await browser.executeObsidianCommand("awesome-homepage:open-awesome-homepage");
 
     const browserView = await $(".ddc_pb_browser");
     await browserView.waitForExist({ timeout: 10000 });
@@ -25,7 +25,7 @@ describe("Project Browser Commands", function () {
 
   it("card browser displays folder sections at root", async function () {
     await obsidianPage.openFile("Project A/note-1.md");
-    await browser.executeObsidianCommand("project-browser:open-project-browser");
+    await browser.executeObsidianCommand("awesome-homepage:open-awesome-homepage");
 
     const browserView = await $(".ddc_pb_browser");
     await browserView.waitForExist({ timeout: 10000 });
@@ -40,7 +40,7 @@ describe("Project Browser Commands", function () {
 
   it("card browser shows notes in state sections when navigating into folder", async function () {
     await obsidianPage.openFile("Project A/note-1.md");
-    await browser.executeObsidianCommand("project-browser:open-project-browser");
+    await browser.executeObsidianCommand("awesome-homepage:open-awesome-homepage");
 
     const browserView = await $(".ddc_pb_browser");
     await browserView.waitForExist({ timeout: 10000 });

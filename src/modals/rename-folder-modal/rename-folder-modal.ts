@@ -41,7 +41,7 @@ export class RenameFolderModal extends Modal {
 		titleEl.setText('Rename folder');
 		
         const inputSetting = new Setting(contentEl)
-            .setClass('project-browser_setting')
+            .setClass('awesome-homepage_setting')
             .setName('Folder name')
             .addText((text) => {
                 text.setValue(this.name);
@@ -65,7 +65,7 @@ export class RenameFolderModal extends Modal {
             });
 
 		new Setting(contentEl).addButton(cancelBtn => {
-			cancelBtn.setClass('project-browser_button');
+			cancelBtn.setClass('awesome-homepage_button');
 			cancelBtn.setButtonText('Cancel');
 			cancelBtn.onClick( () => {
                 this.rejectModal('cancelled');
@@ -73,7 +73,7 @@ export class RenameFolderModal extends Modal {
 			})
 		})
 		.addButton( confirmBtn => {
-			confirmBtn.setClass('project-browser_button');
+			confirmBtn.setClass('awesome-homepage_button');
 			confirmBtn.setCta();
 			confirmBtn.setButtonText('Save');
 			confirmBtn.onClick(() => {
