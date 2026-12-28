@@ -19,11 +19,6 @@ data.json
 # Obsidian E2E cache
 .obsidian-cache/
 
-# Credentials for Obsidian Insiders (beta)
-.env
-.env.*
-!.env.example
-
 # QA test vault (generated — only generate.mjs and README.md committed)
 qa-test-vault/*
 !qa-test-vault/generate.mjs
@@ -34,3 +29,17 @@ coverage/
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store
+
+# local env files
+.env
+.env.ci
+.env.development
+.env.release
+.env.test
+.env.test.beta
+.env.production
+.env.knip
+.env.*.development
+.env.*.test
+.env.*.production
+!.env.example
