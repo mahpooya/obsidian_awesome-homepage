@@ -5,7 +5,7 @@ import { StateSection } from "../section/state-section";
 import { StatelessSection } from "../section/stateless-section";
 import { TFile, TFolder } from 'obsidian';
 import { BackButtonAndPath } from '../back-button-and-path/back-button-and-path';
-import { filterSectionsByString, getSortedSectionsInFolder, orderItemsInSections } from 'src/logic/folder-processes';
+import { filterSectionsByString, getSortedSectionsInFolder } from 'src/logic/folder-processes';
 import { CardBrowserViewEState, CardBrowserViewState, PartialCardBrowserViewState } from 'src/views/card-browser-view/card-browser-view';
 import { v4 as uuidv4 } from 'uuid';
 import { registerCardBrowserContextMenu } from 'src/context-menus/card-browser-context-menu';
@@ -32,27 +32,30 @@ export const CardBrowserContext = React.createContext<{
 });
 
 export interface CardBrowserHandlers {
-    rerender: Function,
+    rerender: () => void,
 }
 // export const cardBrowserHandlers = atom<CardBrowserHandlers>()
 
 interface CardBrowserProps {
+    containerEl: HTMLElement,
     path: string,
     setViewStateWithHistory: (viewState: PartialCardBrowserViewState) => void,
-    rememberLastTouchedFilepath: (filepath: string) => {},
-    resetLastTouchedFilepath: Function,
+    rememberLastTouchedFilepath: (filepath: string) => void,
+    resetLastTouchedFilepath: () => void,
     getViewStates: () => {state: CardBrowserViewState, eState: CardBrowserViewEState},
     passBackHandlers: (handlers: CardBrowserHandlers) => void,
+    /** Persist scroll position; fired on the scrollable `.ddc_pb_browser` region. */
+    onBrowserScroll?: () => void;
 }
 
 export const CardBrowser = (props: CardBrowserProps) => {
     const {plugin} = getGlobals();
     const [viewInstanceId] = React.useState<string>(uuidv4());
-    const [refreshId, setRefreshId] = React.useState<number>(uuidv4());
+    const [_refreshId, setRefreshId] = React.useState<string>(uuidv4());
     const [searchActive, setSearchActive] = React.useState<boolean>(false);
     const [searchStr, setSearchStr] = React.useState<string>('');
     const {state, eState} = props.getViewStates();
-    const browserRef = React.useRef(null);
+    const browserRef = React.useRef<HTMLDivElement>(null);
 
     // const setCardBrowserHandlers = useSetAtom(cardBrowserHandlers);
 
@@ -65,6 +68,14 @@ export const CardBrowser = (props: CardBrowserProps) => {
     filterSectionsByString(sectionsOfItems, searchStr);
     
     const lastTouchedFilePath = eState?.lastTouchedFilePath || '';
+
+    React.useEffect(() => {
+        const scrollEl = browserRef.current;
+        const onScroll = props.onBrowserScroll;
+        if (!scrollEl || !onScroll) return;
+        scrollEl.addEventListener('scroll', onScroll, { passive: true });
+        return () => scrollEl.removeEventListener('scroll', onScroll);
+    }, [props.onBrowserScroll]);
 
     // on mount
     React.useEffect( () => {
@@ -81,7 +92,7 @@ export const CardBrowser = (props: CardBrowserProps) => {
 
         if(plugin && browserRef.current) {
             registerCardBrowserContextMenu(browserRef.current, initialFolder, {
-                openFile: () => {}, // TODO: maybe remove this... it used to be a function
+                openFile: () => {},
                 getCurFolder,
             });
         }
@@ -89,6 +100,7 @@ export const CardBrowser = (props: CardBrowserProps) => {
     },[])
 
     const getCurFolder = (): TFolder => {
+        // noinspection UnnecessaryLocalVariableJS
         const curFolder = v.getFolderByPath(props.getViewStates().state.path) || v.getRoot();
         return curFolder;
     }
@@ -120,7 +132,7 @@ export const CardBrowser = (props: CardBrowserProps) => {
                         'ddc_pb_nav-and-filter-section'
                     ])}
                 >
-                    {sectionsOfItems.map( (section) => (
+                    {(sectionsOfItems ?? []).map( (section) => (
                         <React.Fragment key={section.title}>
                             {section.type === "folders" && (<>
                                 <FolderSection section={section}/>
@@ -135,7 +147,7 @@ export const CardBrowser = (props: CardBrowserProps) => {
                     />
                 </div>
                 <div>
-                    {sectionsOfItems.map( (section, index) => (
+                    {(sectionsOfItems ?? []).map( (section) => (
                         <React.Fragment key={section.title}>
                             {section.type !== "folders" && (
                                 (!searchActive || (searchActive && section.items.length > 0)) && (

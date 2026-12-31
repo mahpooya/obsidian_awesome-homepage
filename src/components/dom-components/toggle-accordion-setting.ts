@@ -19,7 +19,7 @@ export class ToggleAccordionSetting {
 		this.sectionContentEl = this.sectionEl.createDiv('ddc_ink_toggle-accordion-content');
 		this.toggleSetting = new Setting(this.sectionHeaderEl)
 			.setClass('ddc_ink_setting')
-			.addToggle((toggle) => this.toggle = toggle);
+			.addToggle((toggle) => {this.toggle = toggle});
 		return this;
 	}
 
@@ -43,12 +43,12 @@ export class ToggleAccordionSetting {
 		return this;
 	}
 
-	onToggle(toggleHandler: (value: boolean) => any): ToggleAccordionSetting {
+	onToggle(toggleHandler: (value: boolean) => unknown): ToggleAccordionSetting {
 		this.toggle.onChange(toggleHandler);
 		return this;
 	}
 
-	setContent(contentHandler: (container: HTMLElement) => any) {
+	setContent(contentHandler: (container: HTMLElement) => unknown) {
 		contentHandler(this.sectionContentEl);
 		return this;
 	}

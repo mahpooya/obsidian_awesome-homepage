@@ -1,5 +1,5 @@
 import './simple-note-card-set.scss';
-import { TAbstractFile, TFile, TFolder } from "obsidian";
+import { TAbstractFile, TFile } from "obsidian";
 import * as React from "react";
 import { SimpleNoteCard } from '../cards/simple-note-card/simple-note-card';
 
@@ -11,10 +11,12 @@ interface SimpleNoteCardSetProps {
 }
 export const SimpleNoteCardSet = (props: SimpleNoteCardSetProps) => {
 
-    const cards = props.files.map( file => {
+    const cards = props.files
+	    .filter((file): file is TFile => file instanceof TFile)
+	    .map( file => {
         return <SimpleNoteCard
             key = {file.path}
-            file = {file as TFile}
+            file = {file}
         />
     });
 

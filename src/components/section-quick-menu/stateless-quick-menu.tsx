@@ -3,7 +3,7 @@ import * as React from "react";
 import { ArrowUpDown, LayoutGrid, Ungroup } from 'lucide-react';
 import classNames from 'classnames';
 import { Section } from 'src/logic/section-processes';
-import { StateViewMode, StateViewOrder } from 'src/types/types-map';
+import { StateSettings, StateViewMode, StateViewOrder } from 'src/types/types-map';
 import { statelessSettingsAtom } from 'src/logic/stores';
 import { useAtom } from 'jotai';
 import Tooltip from '../tooltip/tooltip';
@@ -11,16 +11,17 @@ import Tooltip from '../tooltip/tooltip';
 //////////
 //////////
 
-let tooltipTimeout: NodeJS.Timeout | null = null;
+// let tooltipTimeout: number | null = null;//was NodeJS.Timeout
 
 interface StatelessQuickMenuProps {
     section: Section
 }
 
+// noinspection JSUnusedLocalSymbols
 export const StatelessQuickMenu = (props: StatelessQuickMenuProps) => {
     // Use statelessSettingsAtom instead of local state
     const [statelessSettings, setStatelessSettings] = useAtom(statelessSettingsAtom);
-    const tooltipRef = React.useRef<HTMLDivElement>(null);
+    // const tooltipRef = React.useRef<HTMLDivElement>(null);
 
     const viewModes = Object.values(StateViewMode);
     const viewOrders = Object.values(StateViewOrder);

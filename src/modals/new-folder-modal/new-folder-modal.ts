@@ -1,9 +1,9 @@
-import { Keyboard } from "lucide-react";
-import { App, Modal, Notice, Setting, TFile, TFolder } from "obsidian";
+// import { Keyboard } from "lucide-react";
+import { Modal, Setting, TFolder } from "obsidian";
 import { getGlobals } from "src/logic/stores";
-import MyPlugin from "src/main";
-import { createFolder, createProject } from "src/utils/file-manipulation";
-import { folderPathSanitize, sanitizeFileFolderName } from "src/utils/string-processes";
+// import MyPlugin from "src/main";
+import { createFolder } from "src/utils/file-manipulation";//, createProject
+import { sanitizeFileFolderName } from "src/utils/string-processes";//folderPathSanitize,
 
 /////////
 /////////
@@ -46,21 +46,27 @@ export class NewFolderModal extends Modal {
             .setName('Folder name')
             .addText((text) => {
                 text.setValue(this.name);
-                text.inputEl.addEventListener('blur', async (e) => {
+                text.inputEl.addEventListener('blur', (_e) => {
                     this.name = sanitizeFileFolderName(text.getValue());
 					if(this.name.trim() ==='') this.name = 'Unnamed';
 					text.setValue(this.name);
                 });
-                text.inputEl.addEventListener('keyup', async (event) => {
-                    if ((event as KeyboardEvent).key === "Enter") {
-                        this.name = sanitizeFileFolderName(text.getValue());
-						if(this.name.trim() ==='') this.name = 'Unnamed';
-						text.setValue(this.name);
-						let folderPath = `${this.baseFolder.path}/${this.name}`;
-						const newFolder = await createFolder(folderPath);
-						this.resolveModal(newFolder);
-						this.close();
-                    }
+                text.inputEl.addEventListener('keyup', (event) => {
+                  if (event.key === "Enter") {
+                    void (async () => {
+                      this.name = sanitizeFileFolderName(text.getValue());
+
+                      if (this.name.trim() === '') this.name = 'Unnamed';
+
+                      text.setValue(this.name);
+
+                      const folderPath = `${this.baseFolder.path}/${this.name}`;
+                      const newFolder = await createFolder(folderPath);
+
+                      this.resolveModal(newFolder);
+                      this.close();
+                    })();
+                  }
                 });
             });
 

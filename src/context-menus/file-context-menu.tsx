@@ -1,6 +1,6 @@
-import { Menu, Notice, TFile } from "obsidian";
-import { openFileInBackgroundTab, openFileInSameLeaf } from "src/logic/file-access-processes";
-import { deleteFileWithConfirmation, renameFileOrFolderInPlace } from "src/logic/file-processes";
+import { Menu, TFile } from "obsidian";
+import { openFileInBackgroundTab } from "src/logic/file-access-processes";
+import { deleteFileWithConfirmation } from "src/logic/file-processes";
 import { getFileStateSettings, getFilePrioritySettings, setFilePriority, setFileState } from "src/logic/frontmatter-processes";
 import { getGlobals } from "src/logic/stores";
 import { RenameFileModal } from "src/modals/rename-file-modal/rename-file-modal";
@@ -12,17 +12,17 @@ import { PrioritySettings, StateSettings } from "src/types/types-map";
 interface registerFileContextMenuProps {
     fileButtonEl: HTMLElement,
     file: TFile,
-    onFileChange: Function,
+    onFileChange: () => void,
 }
 
 export function registerFileContextMenu(props: registerFileContextMenuProps) {
     const {plugin} = getGlobals();    
-    const folder = props.file.parent;
+    // const folder = props.file.parent;
 
-    const priorities = JSON.parse(JSON.stringify(plugin.settings.priorities));
-    const visibleStates = JSON.parse(JSON.stringify(plugin.settings.states.visible));
+    const priorities = structuredClone(plugin.settings.priorities);
+    const visibleStates = structuredClone(plugin.settings.states.visible);
     visibleStates.reverse();
-    const hiddenStates = JSON.parse(JSON.stringify(plugin.settings.states.hidden));
+    const hiddenStates = structuredClone(plugin.settings.states.hidden);
     hiddenStates.reverse();
 
     props.fileButtonEl.addEventListener('contextmenu', function(event) {
@@ -31,13 +31,13 @@ export function registerFileContextMenu(props: registerFileContextMenuProps) {
         event.stopPropagation();
         
         // Close other menus (Only works on iOS for some reason, but also only needed there)
-        document.body.click();
+        activeDocument.body.click();
         
         const menu = new Menu();
         menu.addItem((item) => {
             item.setTitle('Open in new tab');
             item.onClick(() => {
-                openFileInBackgroundTab(props.file)
+                void openFileInBackgroundTab(props.file)
             });
         });
         menu.addSeparator();
@@ -47,7 +47,7 @@ export function registerFileContextMenu(props: registerFileContextMenuProps) {
                 item.setTitle(prioritySettings.name);
                 if(prioritySettings.name === fileRawPriority?.name) item.setChecked(true);
                 item.onClick(() => {
-                    setFilePriority(props.file, prioritySettings);
+                    void setFilePriority(props.file, prioritySettings);
                     props.onFileChange();
                 });
             });
@@ -59,7 +59,7 @@ export function registerFileContextMenu(props: registerFileContextMenuProps) {
                 item.setTitle(stateSettings.name);
                 if(stateSettings.name === fileRawState?.name) item.setChecked(true);
                 item.onClick(() => {
-                    setFileState(props.file, stateSettings);
+                    void setFileState(props.file, stateSettings);
                     props.onFileChange();
                 });
             });
@@ -71,7 +71,7 @@ export function registerFileContextMenu(props: registerFileContextMenuProps) {
                 item.setTitle(stateSettings.name);
                 if(stateSettings.name === fileRawState?.name) item.setChecked(true);
                 item.onClick(() => {
-                    setFileState(props.file, stateSettings);
+                    void setFileState(props.file, stateSettings);
                     props.onFileChange();
                 })
             });
@@ -81,7 +81,7 @@ export function registerFileContextMenu(props: registerFileContextMenuProps) {
             item.setTitle("Rename")
             .onClick(() => {
                 // renameFileOrFolderInPlace(props.file, props.noteEl);
-                new RenameFileModal({
+                void new RenameFileModal({
                     file: props.file,
                 }).showModal()
                 props.onFileChange();

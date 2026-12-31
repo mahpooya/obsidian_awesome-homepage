@@ -1,11 +1,11 @@
 import './markdown-view-mods.scss';
-import { ItemView, MarkdownView, Menu, MenuItem, View } from "obsidian";
+import { ItemView, MenuItem } from "obsidian";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { StateMenu } from 'src/components/state-menu/state-menu';
 import { getGlobals, getStateMenuSettings } from 'src/logic/stores';
 import { toggleStateMenu } from 'src/logic/toggle-state-menu';
-import { debug } from 'src/utils/log-to-console';
+// import { debug } from 'src/utils/log-to-console';
 
 //////////
 //////////
@@ -44,11 +44,11 @@ function addViewMenuOptions() {
     });
 }
 
-function addActionButtons(view: View) {
-    // TODO: Currently adding an extra button every time the view is clicked in.
-    if (!(view instanceof MarkdownView)) return;
-    const element = view.addAction('file-stack', 'Toggle State Menu', toggleStateMenu);
-}
+// function addActionButtons(view: View) {
+//     // TODO: Currently adding an extra button every time the view is clicked in.
+//     if (!(view instanceof MarkdownView)) return;
+//     const element = view.addAction('file-stack', 'Toggle State Menu', toggleStateMenu);
+// }
 
 function addStateHeader() {
     const {plugin} = getGlobals();

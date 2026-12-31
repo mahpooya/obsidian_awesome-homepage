@@ -9,7 +9,11 @@ jest.mock("obsidian", () => {
   return { TFile };
 }, { virtual: true });
 
-const makeGlobals = (visible: any[], hidden: any[]) => ({
+type MockState = {
+  name: string;
+};
+
+const makeGlobals = (visible: MockState[], hidden: MockState[]) => ({
   plugin: {
     settings: {
       states: { visible, hidden },
@@ -27,8 +31,9 @@ describe("offsetState", () => {
       jest.doMock("./frontmatter-processes", () => ({
         getFileStateSettings: () => ({ name: "Todo" }),
       }));
-      const { offsetState } = require("./offset-state");
-      const file = {} as any;
+      const { offsetState } = require("./offset-state") as typeof import('./offset-state');
+	    const { TFile } = require("obsidian") as typeof import("obsidian");
+	    const file = new TFile();
       const next = offsetState(file, 1, false);
       expect(next.name).toBe("Doing");
       const clamp = offsetState(file, 10, false);
@@ -45,8 +50,9 @@ describe("offsetState", () => {
       jest.doMock("./frontmatter-processes", () => ({
         getFileStateSettings: () => ({ name: "Done" }),
       }));
-      const { offsetState } = require("./offset-state");
-      const file = {} as any;
+      const { offsetState } = require("./offset-state") as typeof import('./offset-state');
+	    const { TFile } = require("obsidian") as typeof import("obsidian");
+	    const file = new TFile();
       const wrapped = offsetState(file, 1, true);
       expect(wrapped.name).toBe("Todo");
       const wrappedNeg = offsetState(file, -1, true);
@@ -63,8 +69,9 @@ describe("offsetState", () => {
       jest.doMock("./frontmatter-processes", () => ({
         getFileStateSettings: () => null,
       }));
-      const { offsetState } = require("./offset-state");
-      const file = {} as any;
+      const { offsetState } = require("./offset-state") as typeof import('./offset-state');
+	    const { TFile } = require("obsidian") as typeof import("obsidian");
+	    const file = new TFile();
       expect(offsetState(file, 1, false).name).toBe("A");
       expect(offsetState(file, -1, false).name).toBe("C");
     });

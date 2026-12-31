@@ -1,14 +1,15 @@
 import { Menu, TFolder } from "obsidian";
 import { openFileInSameLeaf } from "src/logic/file-access-processes";
-import { deleteFolderWithConfirmation } from "src/logic/file-processes";
-import { getGlobals } from "src/logic/stores";
+// import { deleteFolderWithConfirmation } from "src/logic/file-processes";
+// import { getGlobals } from "src/logic/stores";
 import { createProject } from "src/utils/file-manipulation";
 
 ////////
 ////////
 
-export function registerStateSectionContextMenu(el: HTMLElement, baseFolder: TFolder, stateName: string, commands: {openFile?: Function}) {
-    const {plugin} = getGlobals();
+// noinspection JSUnusedLocalSymbols
+export function registerStateSectionContextMenu(el: HTMLElement, baseFolder: TFolder, stateName: string, commands: {openFile?: () => void}) {
+    // const {plugin} = getGlobals();
     
     el.addEventListener('contextmenu', function(event) {
 
@@ -16,7 +17,7 @@ export function registerStateSectionContextMenu(el: HTMLElement, baseFolder: TFo
         event.stopPropagation();
 
         // Close other menus (Only works on iOS for some reason, but also only needed there)
-        document.body.click();
+        activeDocument.body.click();
 
         const menu = new Menu();
         menu.addItem((item) =>
@@ -28,7 +29,7 @@ export function registerStateSectionContextMenu(el: HTMLElement, baseFolder: TFo
                         stateName: stateName
                     });
                     // TODO: This delay should be set as a constant globally to guarantee it's longer than other delay of file appear
-                    setTimeout( () => openFileInSameLeaf(newFile), 500);
+                    window.setTimeout( () => openFileInSameLeaf(newFile), 500);
                 })
         );
         menu.showAtMouseEvent(event);

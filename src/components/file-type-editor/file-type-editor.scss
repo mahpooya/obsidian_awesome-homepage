@@ -1,0 +1,236 @@
+// Legend and chip color coding (three sections: default, registered, unsupported)
+.ddc_pb_file-type-unsupported {
+    background-color: var(--interactive-normal);
+    color: var(--text-normal);
+}
+
+.ddc_pb_file-type-section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.ddc_pb_file-type-legend-row {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Standard button proportions (like Reset), no fill, accent outline and text */
+/* Wrapper + !important to override Obsidian/theme button styles in settings */
+.ddc_pb_legend-btn-wrapper button.ddc_pb_file-type-legend-btn {
+    appearance: none;
+    background: none !important;
+    background-color: transparent !important;
+    border: 1px solid var(--interactive-accent) !important;
+    border-radius: var(--button-radius);
+    box-shadow: none !important;
+    color: var(--interactive-accent) !important;
+    cursor: pointer;
+    font: inherit;
+    padding: var(--size-4-1) var(--size-4-3);
+
+    &:hover {
+        background: none !important;
+        background-color: transparent !important;
+        border-color: var(--interactive-accent-hover) !important;
+        box-shadow: none !important;
+        color: var(--interactive-accent-hover) !important;
+    }
+}
+
+/* Tippy box: match section header rounding (16px) */
+.tippy-box[data-theme~="ddc_pb_legend"] {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.ddc_pb_file-type-legend-popup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8em;
+    padding: 1em;
+    border-radius: 16px;
+}
+
+.ddc_pb_file-type-legend-entry {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1.5em;
+}
+
+.ddc_pb_file-type-legend-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+}
+
+.ddc_pb_file-type-legend-heading {
+    font-size: 1.05em;
+    font-weight: 600;
+    margin: 0;
+}
+
+.ddc_pb_file-type-legend-subdesc {
+    color: var(--text-muted);
+    font-size: 0.9em;
+    margin: 0;
+}
+
+/* Legend chips: same styling as real chips (popup is outside .ddc_pb_file-type-section) */
+.ddc_pb_file-type-legend-popup .ddc_pb_draggable.ddc_pb_file-type-legend-chip {
+    flex: 0 0 7em;
+    min-width: 7em;
+    justify-content: center;
+}
+
+.ddc_pb_file-type-legend-popup .ddc_pb_draggable {
+    padding: 8px 14px 8px 10px;
+    border-radius: 1em;
+    display: inline-flex;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.1);
+
+    .ddc_pb_draggable-label {
+        font-weight: 500;
+    }
+
+    &.ddc_pb_file-type-default {
+        background-color: color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+        color: var(--text-on-accent);
+    }
+
+    &.ddc_pb_file-type-default-full {
+        background-color: var(--interactive-accent);
+        color: var(--text-on-accent);
+    }
+
+    &.ddc_pb_file-type-registered {
+        background-color: var(--text-muted);
+        color: var(--background-primary);
+    }
+
+    &.ddc_pb_file-type-unsupported {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: var(--text-normal);
+    }
+}
+
+.ddc_pb_file-type-section {
+    background-color: rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    padding: 1em;
+    display: flex;
+    flex-wrap: wrap;
+
+    h3 {
+        font-size: small;
+        margin: 0 0 0.5em 0;
+        margin-inline-start: 0;
+        padding-inline-start: 0;
+        font-weight: 200;
+        width: 100%;
+    }
+
+    .ddc_pb_file-type-description {
+        font-size: 0.85em;
+        color: var(--text-muted);
+        margin: 0 0 1em 0;
+        margin-inline-start: 0;
+        padding-inline-start: 0;
+        width: 100%;
+    }
+
+    .ddc_pb_states-ctrl {
+        flex-grow: 1;
+        min-height: 2.5em;
+        min-width: 10em;
+        display: flex;
+        flex-flow: row wrap;
+        gap: 0.5em;
+        row-gap: 0.9em;
+
+        .ddc_pb_draggable {
+            padding: 8px 14px 8px 6px;
+            border-radius: 1em;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 13px;
+
+            .ddc_pb_draggable-label {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+
+                &:hover {
+                    .ddc_pb_drag-icon {
+                        color: rgba(255, 255, 255, 1);
+                    }
+                }
+
+                &.ddc_pb_hidden-item-label .ddc_pb_hidden-item-text {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 0.1em;
+
+                    .ddc_pb_hidden-item-ext {
+                        font-size: inherit;
+                        color: inherit;
+                    }
+
+                    .ddc_pb_hidden-item-plugin {
+                        font-size: 0.9em;
+                        color: inherit;
+                        font-style: italic;
+                    }
+                }
+            }
+
+            .ddc_pb_icon {
+                color: rgba(255, 255, 255, 0.2);
+                overflow: hidden;
+            }
+
+            .ddc_pb_drag-icon {
+                width: 1em;
+                height: 1em;
+            }
+
+            &.ddc_pb_file-type-default {
+                background-color: color-mix(in srgb, var(--interactive-accent) 25%, transparent);
+                color: var(--text-on-accent);
+            }
+
+            &.ddc_pb_file-type-default.ddc_pb_file-type-default-full {
+                background-color: var(--interactive-accent);
+                color: var(--text-on-accent);
+            }
+
+            &.ddc_pb_file-type-default,
+            &.ddc_pb_file-type-default-full {
+                .ddc_pb_draggable-label.ddc_pb_hidden-item-label .ddc_pb_hidden-item-text .ddc_pb_hidden-item-ext,
+                .ddc_pb_draggable-label.ddc_pb_hidden-item-label .ddc_pb_hidden-item-text .ddc_pb_hidden-item-pretty {
+                    color: inherit;
+                }
+            }
+
+            &.ddc_pb_file-type-registered {
+                background-color: var(--text-muted);
+                color: var(--background-primary);
+
+                .ddc_pb_draggable-label.ddc_pb_hidden-item-label .ddc_pb_hidden-item-text .ddc_pb_hidden-item-ext,
+                .ddc_pb_draggable-label.ddc_pb_hidden-item-label .ddc_pb_hidden-item-text .ddc_pb_hidden-item-pretty,
+                .ddc_pb_draggable-label.ddc_pb_hidden-item-label .ddc_pb_hidden-item-text .ddc_pb_hidden-item-plugin {
+                    color: inherit;
+                }
+            }
+
+            &.ddc_pb_file-type-unsupported {
+                // Shared with legend – see .ddc_pb_file-type-unsupported
+            }
+        }
+    }
+
+}

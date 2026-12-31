@@ -1,7 +1,7 @@
 import './card-browser-floating-menu.scss';
 import { TFolder } from 'obsidian';
 import * as React from "react";
-import { NewProjectModal } from 'src/modals/new-project-modal/new-project-modal';
+// import { NewProjectModal } from 'src/modals/new-project-modal/new-project-modal';
 import { Plus, Search } from 'lucide-react';
 import { createProject } from 'src/utils/file-manipulation';
 import { openFileInSameLeaf } from 'src/logic/file-access-processes';
@@ -38,7 +38,7 @@ export const CardBrowserFloatingMenu = (props: CardBrowserFloatingMenuProps) => 
             </button>
             <button
                 className = 'ddc_pb_new-button'
-                onClick = {() => newProject(props.folder)}    
+                onClick = {() => {void newProject(props.folder)}}
             >
                 <Plus size={33} />
             </button>
@@ -48,9 +48,9 @@ export const CardBrowserFloatingMenu = (props: CardBrowserFloatingMenuProps) => 
     //////////
 
     async function newProject(folder: TFolder) {
-        const modal = new NewProjectModal({
-            folder: folder,
-        })
+        // const modal = new NewProjectModal({
+        //     folder: folder,
+        // })
         try {
             // const newFile = await modal.showModal();
             const newFile = await createProject({
@@ -58,16 +58,16 @@ export const CardBrowserFloatingMenu = (props: CardBrowserFloatingMenuProps) => 
                 projectName: 'Untitled'
             });
             // Slight delay for better feedback of view refreshing
-            // setTimeout( () => { 
+            // window.setTimeout( () => {
             //     cardBrowserContext.rerender();
                 // Additional delay for notcing refresh before opening file
-                // setTimeout( () => { 
-                    openFileInSameLeaf(newFile);
+                // window.setTimeout( () => {
+                    void openFileInSameLeaf(newFile);
                 // }, 500);
             // }, 300)
 
         } catch(reason) {
-            console.log(reason);
+            console.error(reason);
 
         }
 

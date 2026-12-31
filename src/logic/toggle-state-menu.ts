@@ -6,23 +6,23 @@ import { getGlobals, getStateMenuSettings, setStateMenuSettings } from "./stores
 export function toggleStateMenu() {
     const {plugin} = getGlobals();
     const stateMenuSettings = getStateMenuSettings();
-    const newStateMenuSettings = JSON.parse(JSON.stringify(stateMenuSettings));
+    const newStateMenuSettings = structuredClone(stateMenuSettings);
     newStateMenuSettings.visible = !newStateMenuSettings.visible;
     setStateMenuSettings(newStateMenuSettings);
     
     plugin.settings.showStateMenu = newStateMenuSettings.visible;
-    plugin.saveSettings();
+    void plugin.saveSettings();
 }
 
 //////////////////
 
-let cycleStateTimeout: NodeJS.Timeout | null = null;
+let cycleStateTimeout: number | null = null;//was NodeJS.Timeout
 let openedByFunction = false;
 
 export function openStateMenuIfClosed(): boolean {
     const curStateMenuSettings = getStateMenuSettings();
     if(curStateMenuSettings.visible) return true;
-    const newStateMenuSettings = JSON.parse(JSON.stringify(curStateMenuSettings));
+    const newStateMenuSettings = structuredClone(curStateMenuSettings);
     newStateMenuSettings.visible = true;
     setStateMenuSettings(newStateMenuSettings);
     openedByFunction = true;
@@ -30,12 +30,12 @@ export function openStateMenuIfClosed(): boolean {
 }
 
 export function returnStateMenuAfterDelay() {
-    if(cycleStateTimeout) clearTimeout(cycleStateTimeout);
-    cycleStateTimeout = setTimeout(() => {
+    if(cycleStateTimeout) window.clearTimeout(cycleStateTimeout);
+    cycleStateTimeout = window.setTimeout(() => {
         if(!openedByFunction) return;
         openedByFunction = false;
         const curStateMenuSettings = getStateMenuSettings();
-        const newStateMenuSettings = JSON.parse(JSON.stringify(curStateMenuSettings));
+        const newStateMenuSettings = structuredClone(curStateMenuSettings);
         newStateMenuSettings.visible = false;
         setStateMenuSettings(newStateMenuSettings);
     }, 1000);

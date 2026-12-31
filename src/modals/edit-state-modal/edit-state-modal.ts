@@ -6,8 +6,8 @@ import { StateSettings } from "src/types/types-map";
 
 interface EditStateModalProps {
 	stateSettings: StateSettings,
-	onSuccess: (modifiedStateSettings: StateSettings) => {},
-	onReject?: (reason: string) => {},
+	onSuccess: (modifiedStateSettings: StateSettings) => void,
+	onReject?: (reason: string) => void,
 }
 
 export class EditStateModal extends StateSettingsModalBase {

@@ -6,14 +6,14 @@ import { DetailedNoteCardSet } from '../detailed-note-card-set/detailed-note-car
 import { SimpleNoteCardSet } from '../simple-note-card-set/simple-note-card-set';
 import { ListNoteCardSet } from '../list-note-card-set/list-note-card-set';
 import { SmallNoteCardSet } from '../small-note-card-set/small-note-card-set';
-import { sortItems, sortItemsByPriorityThenCreationDate, sortItemsByPriorityThenModifiedDate, sortItemsByPriorityThenName } from 'src/utils/sorting';
+import { sortItems } from 'src/utils/sorting';
 import { registerStateSectionContextMenu } from 'src/context-menus/state-section-context-menu';
 import { CardBrowserContext } from '../card-browser/card-browser';
 import { getGlobals, stateSettingsByNameAtom } from 'src/logic/stores';
-import { StateViewMode, StateViewOrder } from 'src/types/types-map';
+import { StateViewMode } from 'src/types/types-map';
 import { StateQuickMenu } from '../section-quick-menu/state-quick-menu';
-import { useAtom, useAtomValue } from 'jotai';
-import { TAbstractFile } from 'obsidian';
+import { useAtomValue } from 'jotai';
+// import { TAbstractFile } from 'obsidian';
 
 //////////
 //////////
@@ -122,9 +122,8 @@ const BaseSection = React.forwardRef<HTMLDivElement, BaseSectionProps>((props, r
 
 ///////
 
-interface SectionHeaderProps {}
 
-const SectionHeader = (props: React.PropsWithChildren<SectionHeaderProps>) => {
+const SectionHeader = (props: React.PropsWithChildren<object>) => {
     return <>
         <div
             className = 'ddc_pb_section-header'

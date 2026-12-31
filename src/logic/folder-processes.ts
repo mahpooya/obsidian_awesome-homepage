@@ -1,15 +1,17 @@
 import { TAbstractFile, TFile, TFolder } from "obsidian";
 import { Section, getStateSettings, orderSections } from "./section-processes";
-import { getFileFrontmatter, getFileStateSettings, getFileStateName, getFilePrioritySettings } from "./frontmatter-processes";
+import { getFileStateSettings, getFileStateName } from "./frontmatter-processes";
 import { getFileExcerpt } from "./file-processes";
 import { getGlobals } from "./stores";
+import { isExtensionVisible } from "./file-type-filter";
+import { StateSettings } from "../types/types-map";
 
 ///////////
 ///////////
 
 
 export const isProjectFolder = async (folder: TFolder): Promise<boolean> => {
-    const {plugin} = getGlobals();
+    // const {plugin} = getGlobals();
     const itemsInFolder = getItemsInFolder(folder);
     if(!itemsInFolder)  return false;
 
@@ -19,6 +21,7 @@ export const isProjectFolder = async (folder: TFolder): Promise<boolean> => {
     // } else if(markedAsCategoryFolder(folder)) {
         // return false
     // } else
+    // noinspection RedundantIfStatementJS
     if(contentsIndicatesProject(folder)) {
         return true
     }
@@ -28,7 +31,7 @@ export const isProjectFolder = async (folder: TFolder): Promise<boolean> => {
 
 function contentsIndicatesProject(folder: TFolder): boolean {
     const itemsInFolder = getItemsInFolder(folder);
-    const fileStatesFound: string[] = [];
+    const fileStatesFound: StateSettings[] = [];
     
     itemsInFolder?.forEach( (item) => {
 
@@ -47,24 +50,24 @@ function contentsIndicatesProject(folder: TFolder): boolean {
     return directFilesExist && !multipleDirectFilesHaveState;
 }
 
-// Returns first state found in folder
-// use isProjectFolder to ensure it's a project first
-function getProjectState(folder: TFolder): null | string {
-    const itemsInFolder = getItemsInFolder(folder);
-    if(!itemsInFolder) return null;
-    
-    for(let i=0; i<itemsInFolder.length; i++) {
-        const item = itemsInFolder[i];
-        if(item instanceof TFile) {
-            const rawState = getFileStateSettings(item);
-            if(rawState) {
-                return rawState;
-            }
-        }
-    }
-
-    return null;
-}
+// // Returns first state found in folder
+// // use isProjectFolder to ensure it's a project first
+// function getProjectState(folder: TFolder): null | string {
+//     const itemsInFolder = getItemsInFolder(folder);
+//     if(!itemsInFolder) return null;
+//
+//     for(let i=0; i<itemsInFolder.length; i++) {
+//         const item = itemsInFolder[i];
+//         if(item instanceof TFile) {
+//             const rawState = getFileStateSettings(item);
+//             if(rawState) {
+//                 return rawState;
+//             }
+//         }
+//     }
+//
+//     return null;
+// }
 
 export const getProjectExcerpt = async (folder: TFolder): Promise<null|string> => {
     const itemsInFolder = getItemsInFolder(folder);
@@ -121,8 +124,7 @@ export const getSortedSectionsInFolder = (folder: TFolder): Section[] => {
             // }
 
         } else if(item instanceof TFile) {
-            // Don't show Awesome Homepage settings files
-            if(item.extension.toLowerCase() === 'pbs') return;
+            if (!isExtensionVisible(item.extension)) return;
 
             const displayState = getFileStateName(item);
             if(displayState) {
@@ -170,6 +172,7 @@ export const getSortedSectionsInFolder = (folder: TFolder): Section[] => {
     return itemsBySectionArr;
 }
 
+
 export function filterSectionsByString(sections: Section[], searchStr: string) {
     sections.forEach( (section) => {
         if(section.type !== 'folders') filterSectionByString(section, searchStr);
@@ -178,12 +181,13 @@ export function filterSectionsByString(sections: Section[], searchStr: string) {
 
 export function filterSectionByString(section: Section, searchStr: string) {
     section.items = section.items.filter( (item) => {
-        return item.name.toLowerCase().contains(searchStr.toLowerCase())
+        return item.name.toLowerCase().includes(searchStr.toLowerCase())
     })
 }
 
 export const getItemsInFolder = (folder: TFolder): null | TAbstractFile[] => {
-    const v = folder.vault;
+    // const v = folder.vault;
+    // noinspection UnnecessaryLocalVariableJS
     const curFiles = folder.children;
 
     // TODO: Filter for markdown files and folders???
@@ -198,12 +202,15 @@ export const refreshFolderReference = async (folder: TFolder): Promise<TFolder> 
     
     // TODO: This is redundant since it's already passing in a TFolder
     const v = folder.vault;
-    const refreshedFolder = v.getAbstractFileByPath(folder.path) as TFolder;
+    const refreshedFile = v.getAbstractFileByPath(folder.path);
+    if (!(refreshedFile instanceof TFolder)) {
+        return folder;
+    }
 
     // NOTE: Returns a promise with an artificial delay because getAbstractFilePath seems to take a sec to refresh the folder.
     return new Promise(
-        (resolve) => setTimeout( () => {
-            resolve(refreshedFolder)
+        (resolve) => window.setTimeout( () => {
+            resolve(refreshedFile)
         }, 10)
     );
 }

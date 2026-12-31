@@ -6,14 +6,14 @@ A plugin for [Obsidian](https://obsidian.md) that replaces your new tab window w
 ## 📓 Development Diaries
 I record regular development diaries. [Subscribe and follow along](https://www.youtube.com/@designdebtclub) to see features in development.
 
-<p align="center">
+<p style="text-align: center">
     <a href="https://youtube.com/playlist?list=PLAiv7XV4xFx3_JUHGUp_vrqturMTsoBUZ&si=7-XnA3NEq6OBNzhW" target="_blank">
-        <img src="docs/media/devdiary-screenshot.jpg" width="60%" alt="Screenshot of devdiary video"><br/>
+        <img style="width: 60%" src="docs/media/devdiary-screenshot.jpg" alt="Screenshot of devdiary video"><br/>
         Click to vew development diaries
     </a>
 </p>
 
-<p align="center">
+<p style="text-align: center">
   <a href="https://twitter.com/mahpooya" target="_blank_">
     <img src="docs/media/twitter-btn.svg" height="40px" alt="Mahpooya on Twitter">
   </a>
@@ -50,6 +50,7 @@ Below are the high level features in my current development plan along with when
 ## 🧪 Development
 - Testing setup and development: [docs/testing.md](docs/testing.md)
 - Plugin settings (display behaviour): [docs/settings.md](docs/settings.md)
+- File type visibility: [docs/file-type-visibility.md](docs/file-type-visibility.md)
 
 ## 🪳 Report a bug
 Found something that's not quite working right or do you have a feature request? Don't be shy, feel free to make some noise over on the [GitHub Issues](https://github.com/mahpooya/obsidian_awesome-homepage/issues) page. But be sure to check if someone has already posted the same issue and comment on theirs if they have.

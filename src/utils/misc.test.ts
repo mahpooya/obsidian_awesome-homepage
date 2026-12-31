@@ -11,12 +11,11 @@ describe("isEmpty", () => {
   });
 
   test("ignores prototype properties", () => {
-    function Ctor(this: any) {
-      this.own = 1;
-    }
-    Ctor.prototype.proto = 2;
-    // @ts-ignore
-    const obj = new (Ctor as any)();
+    const prototype = { proto: 2 };
+    const obj = Object.create(prototype) as { own?: number };
+
+    obj.own = 1;
+
     expect(isEmpty(obj)).toBe(false);
   });
 });

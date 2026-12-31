@@ -1,8 +1,8 @@
-import { Keyboard } from "lucide-react";
-import { App, Modal, Notice, Setting, TFolder } from "obsidian";
+// import { Keyboard } from "lucide-react";
+import { Modal, Setting, TFolder } from "obsidian";
 import { getGlobals } from "src/logic/stores";
-import { createFolder, createProject, renameTFile, renameTFolder } from "src/utils/file-manipulation";
-import { folderPathSanitize, sanitizeFileFolderName } from "src/utils/string-processes";
+import { renameTFolder } from "src/utils/file-manipulation";//createFolder, createProject, renameTFile,
+import { sanitizeFileFolderName } from "src/utils/string-processes";//folderPathSanitize,
 
 /////////
 /////////
@@ -40,22 +40,23 @@ export class RenameFolderModal extends Modal {
 
 		titleEl.setText('Rename folder');
 		
-        const inputSetting = new Setting(contentEl)
+        // const _inputSetting =
+        new Setting(contentEl)
             .setClass('awesome-homepage_setting')
             .setName('Folder name')
             .addText((text) => {
                 text.setValue(this.name);
-                text.inputEl.addEventListener('blur', async (e) => {
+                text.inputEl.addEventListener('blur', (_e) => {
 					this.name = sanitizeFileFolderName(text.getValue());
 					if(this.name.trim() ==='') this.name = 'Unnamed';
 					text.setValue(this.name);
                 });
-                text.inputEl.addEventListener('keyup', async (event) => {
-                    if ((event as KeyboardEvent).key === "Enter") {
+                text.inputEl.addEventListener('keyup', (event) => {
+                    if ((event).key === "Enter") {
 						this.name = sanitizeFileFolderName(text.getValue());
 						if(this.name.trim() ==='') this.name = 'Unnamed';
 						text.setValue(this.name);
-                        renameTFolder(this.folder, this.name);	// TODO: If this fails, the modal should report a fail
+                        void renameTFolder(this.folder, this.name);	// TODO: If this fails, the modal should report a fail
 						this.resolveModal(this.folder);
 						this.close();
                     }
@@ -77,7 +78,7 @@ export class RenameFolderModal extends Modal {
 			confirmBtn.setCta();
 			confirmBtn.setButtonText('Save');
 			confirmBtn.onClick(() => {
-				renameTFolder(this.folder, this.name);	// TODO: If this fails, the modal should report a fail
+				void renameTFolder(this.folder, this.name);	// TODO: If this fails, the modal should report a fail
 				this.resolveModal(this.folder);
 				this.close();
 			})

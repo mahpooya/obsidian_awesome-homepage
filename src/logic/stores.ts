@@ -1,8 +1,8 @@
 import { LOCAL_STORAGE_PREFIX } from "src/constants";
-import { WritableAtom, atom, createStore, getDefaultStore } from 'jotai'
+import { atom, createStore, getDefaultStore } from 'jotai'
 import { atomWithStorage } from 'jotai/utils'
 import AwesomeHomepagePlugin from "src/main";
-import { debug } from "src/utils/log-to-console";
+// import { debug } from "src/utils/log-to-console";
 import { StateSettings, FolderSectionSettings } from "src/types/types-map";
 
 /////////
@@ -35,7 +35,7 @@ export const globalStore = createStore();
 
 interface StateMenuSettings {
 	visible: boolean,
-};
+}
 const defaultStateMenuSettings: StateMenuSettings = {
 	visible: true,
 };
@@ -44,7 +44,7 @@ export function initStateMenuSettings() {
 	const {plugin} = getGlobals();
 	const store = getDefaultStore();
 	const curStateMenuSettings = store.get(stateMenuAtom);
-	const newStateMenuSettings = JSON.parse(JSON.stringify(curStateMenuSettings));
+	const newStateMenuSettings = structuredClone(curStateMenuSettings);
 	newStateMenuSettings.visible = plugin.settings.showStateMenu;
 	store.set(stateMenuAtom, newStateMenuSettings);
 }
@@ -95,7 +95,7 @@ export const stateSettingsAtom = atom(
             const { plugin } = getGlobals();
             plugin.settings.states.visible = newValue.visible;
             plugin.settings.states.hidden = newValue.hidden;
-            plugin.saveSettings();
+            void plugin.saveSettings();
         } catch (error) {
             console.error('Error updating state settings:', error);
         }
@@ -114,7 +114,7 @@ export const folderSettingsAtom = atom(
         try {
             const { plugin } = getGlobals();
             plugin.settings.folders = newValue;
-            plugin.saveSettings();
+            void plugin.saveSettings();
         } catch (error) {
             console.error('Error updating folder settings:', error);
         }
@@ -136,7 +136,7 @@ export const statelessSettingsAtom = atom(
         try {
             const { plugin } = getGlobals();
             plugin.settings.stateless = newStatelessSettings;
-            plugin.saveSettings();
+            void plugin.saveSettings();
         } catch (error) {
             console.error('Error updating stateless settings:', error);
         }

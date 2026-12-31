@@ -6,14 +6,13 @@ import { Section } from 'src/logic/section-processes';
 import { StateSettings, StateViewMode, StateViewOrder } from 'src/types/types-map';
 import { stateSettingsByNameAtom } from 'src/logic/stores';
 import { useAtom } from 'jotai';
-import Tippy from '@tippyjs/react';
 import 'tippy.js/dist/tippy.css'; // optional
 import Tooltip from '../tooltip/tooltip';
 
 //////////
 //////////
 
-let tooltipTimeout: NodeJS.Timeout | null = null;
+// let tooltipTimeout: number | null = null;//was NodeJS.Timeout
 
 interface StateQuickMenuProps {
     section: Section

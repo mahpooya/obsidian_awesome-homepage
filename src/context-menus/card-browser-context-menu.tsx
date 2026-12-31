@@ -1,8 +1,5 @@
-import { useAtomValue } from "jotai";
 import { Menu, TFolder } from "obsidian";
-import { EventHandler } from "react";
 import { openFileInSameLeaf } from "src/logic/file-access-processes";
-import { deleteFolderWithConfirmation } from "src/logic/file-processes";
 import { getGlobals, getShowHiddenFolders, hideHiddenFolders, unhideHiddenFolders } from "src/logic/stores";
 import { NewFolderModal } from "src/modals/new-folder-modal/new-folder-modal";
 import { createProject } from "src/utils/file-manipulation";
@@ -11,19 +8,19 @@ import { createProject } from "src/utils/file-manipulation";
 ////////
 
 export function registerCardBrowserContextMenu(el: HTMLElement, baseFolder: TFolder, commands: {
-    openFile: Function,
+    openFile: () => void,
     getCurFolder: () => TFolder,
 }) {
     const {plugin} = getGlobals();
     el.addEventListener('contextmenu', contextMenuHandler);
     
-    function contextMenuHandler(e) {
+    function contextMenuHandler(e: MouseEvent) {
         
         // Prevent container divs opening their context menus
         e.stopPropagation();
 
         // Close other menus (Only works on iOS for some reason, but also only needed there)
-        document.body.click();
+        activeDocument.body.click();
 
         const showHiddenFolders = getShowHiddenFolders();
 
@@ -47,7 +44,7 @@ export function registerCardBrowserContextMenu(el: HTMLElement, baseFolder: TFol
             item.setTitle("Set as launch folder")
                 .onClick(() => {
                     plugin.settings.access.launchFolder = commands.getCurFolder().path;
-                    plugin.saveSettings();
+                    void plugin.saveSettings();
                 })
         );
         menu.addSeparator();
@@ -58,13 +55,13 @@ export function registerCardBrowserContextMenu(el: HTMLElement, baseFolder: TFol
                         parentFolder: commands.getCurFolder(),
                         projectName: 'Untitled'
                     });
-                    setTimeout( () => openFileInSameLeaf(newFile), 500);
+                    window.setTimeout( () => openFileInSameLeaf(newFile), 500);
                 })
         );
         menu.addItem((item) =>
             item.setTitle("New folder")
                 .onClick(() => {
-                    new NewFolderModal({
+                    void new NewFolderModal({
                         baseFolder: commands.getCurFolder(),
                     }).showModal()
                 })

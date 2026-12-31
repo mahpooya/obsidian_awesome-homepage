@@ -1,8 +1,5 @@
-import { App, Modal, Notice, Setting } from "obsidian";
+import { Modal, Setting } from "obsidian";
 import { getGlobals } from "src/logic/stores";
-import { importFiles } from "src/logic/import-logic";
-import { singleOrPlural } from "src/logic/string-processes";
-import MyPlugin from "src/main";
 
 /////////
 /////////
@@ -11,17 +8,17 @@ export class ConfirmationModal extends Modal {
 	title: string = 'Confirmation';
 	message: string = 'Are you sure?';
 	cancelLabel: string = 'Cancel';
-	cancelAction: Function = () => {};	// REVIEW: Is this the best way to set a default nothing action on this parameter?
+	cancelAction: () => void = () => {};	// REVIEW: Is this the best way to set a default nothing action on this parameter?
 	confirmLabel: string = 'Yes';
-	confirmAction: Function;
+	confirmAction: () => void;
 
     constructor(options: {
         title?: string,
         message?: string,
         cancelLabel?: string,
-        cancelAction?: Function,
+        cancelAction?: () => void,
         confirmLabel?: string,
-        confirmAction: Function,
+        confirmAction: () => void,
     }) {
         const { plugin } = getGlobals();
         super(plugin.app);
@@ -49,7 +46,7 @@ export class ConfirmationModal extends Modal {
 		})
 		.addButton( confirmBtn => {
 			confirmBtn.setClass('uo_button');
-			confirmBtn.setWarning();
+			confirmBtn.setDestructive();
 			confirmBtn.setButtonText(this.confirmLabel);
 			confirmBtn.onClick( () => {
 				this.close();

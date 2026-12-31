@@ -2,8 +2,8 @@ import { StateSettingsModalBase } from "src/modals/state-settings-modal-base/sta
 import { StateSettings } from "src/types/types-map";
 
 interface NewHiddenStateModalProps {
-	onSuccess: (newStateSettings: StateSettings) => {},
-	onReject?: (reason: string) => {},
+	onSuccess: (newStateSettings: StateSettings) => void,
+	onReject?: (reason: string) => void,
 }
 
 export class NewHiddenStateModal extends StateSettingsModalBase {

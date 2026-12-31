@@ -3,9 +3,6 @@ import './back-button-and-path.scss';
 import { TFolder } from "obsidian";
 import * as React from "react";
 import classNames from 'classnames';
-import { registerFileContextMenu } from 'src/context-menus/file-context-menu';
-import { PluginContext } from 'src/utils/plugin-context';
-import { registerFolderContextMenu } from 'src/context-menus/folder-context-menu';
 
 
 /////////
@@ -14,7 +11,7 @@ import { registerFolderContextMenu } from 'src/context-menus/folder-context-menu
 
 interface BackButtonAndPathProps {
     folder: TFolder,
-    onBackClick: Function,
+    onBackClick: () => void,
     onFolderClick: (folder: TFolder) => void,
 }
 
@@ -62,7 +59,7 @@ export const BackButtonAndPath = (props: BackButtonAndPathProps) => {
 
 interface PathButtonProps {
     folder: TFolder,
-    onClick?: (folder: TFolder) => {},
+    onClick?: (folder: TFolder) => void,
     isCurrentFolder: boolean,
 }
 function PathButton(props: PathButtonProps) {
@@ -79,14 +76,14 @@ function PathButton(props: PathButtonProps) {
     return <>
         {props.onClick && (
             <a
-                onClick = {() => props.onClick(props.folder)}
+                onClick = {() => props.onClick && props.onClick(props.folder)}
             >
                 {name}
             </a>
         )}
         {!props.onClick && (
             <div
-                onClick = {() => props.onClick(props.folder)}
+                onClick = {() => props.onClick && props.onClick(props.folder)}
                 className = {classNames([
                     props.isCurrentFolder && 'ddc_pb_current-folder'
                 ])}

@@ -16,9 +16,9 @@ import { registerCycleStateCommands } from './commands/cycle-state';
 
 export default class AwesomeHomepagePlugin extends Plugin {
 	settings: PluginSettings;
-	refreshFileDependantsTimeout: NodeJS.Timer;
+	refreshFileDependantsTimeout: number;//was deprecated NodeJS.Timer or NodeJS.Timeout
 	fileDependants: {
-		[key: string]: Function;
+		[key: string]: () => void;
 	} = {};
 
 	async onload() {
@@ -36,12 +36,12 @@ export default class AwesomeHomepagePlugin extends Plugin {
 		initStateMenuSettings();
 		registerCardBrowserView()
 		registerMarkdownViewMods()
-		registerToggleStateMenuCommand();
-		registerCycleStateCommands();
+		void registerToggleStateMenuCommand();
+		void registerCycleStateCommands();
 
 		if(this.settings.access.replaceNewTab)		loadCardBrowserOnNewTab();
-		if(this.settings.access.enableRibbonIcon)	registerOpenAwesomeHomepageRibbonIcon();
-		if(this.settings.access.enableCommand)		registerOpenAwesomeHomepageCommand();
+		if(this.settings.access.enableRibbonIcon)	void registerOpenAwesomeHomepageRibbonIcon();
+		if(this.settings.access.enableCommand)		void registerOpenAwesomeHomepageCommand();
 
 		registerSettingsTab();
 		
@@ -53,27 +53,28 @@ export default class AwesomeHomepagePlugin extends Plugin {
 
 		showNotices();
 
-		this.app.vault.on('create', () => this.refreshFileDependants())
-		this.app.vault.on('delete', () => this.refreshFileDependants())
-		this.app.vault.on('rename', () => this.refreshFileDependants())
+		this.app.vault.on('create', () => { void this.refreshFileDependants(); })
+		this.app.vault.on('delete', () => { void this.refreshFileDependants(); })
+		this.app.vault.on('rename', () => { void this.refreshFileDependants(); })
 	}
 	
 
 	onunload() {
 		// Make sure to stop anything here
-		this.app.vault.off('create', () => this.refreshFileDependants())
-		this.app.vault.off('delete', () => this.refreshFileDependants())
-		this.app.vault.off('rename', () => this.refreshFileDependants())
+		this.app.vault.off('create', () => { void this.refreshFileDependants(); })
+		this.app.vault.off('delete', () => { void this.refreshFileDependants(); })
+		this.app.vault.off('rename', () => { void this.refreshFileDependants(); })
 	}
 
 	async loadSettings() {
-		this.settings = await this.loadData();
+		const loadedSettings: unknown = await this.loadData();
+		this.settings = loadedSettings as PluginSettings;
 
 		if(Object.isEmpty(this.settings)) {
 			this.settings = Object.assign({}, DEFAULT_SETTINGS, this.settings);
 		} else {
 			this.settings = migrateOutdatedSettings(this.settings);
-			this.saveSettings();
+			void this.saveSettings();
 		}	
 	}
 
@@ -82,8 +83,8 @@ export default class AwesomeHomepagePlugin extends Plugin {
 	}
 
 	async resetSettings() {
-		this.settings = JSON.parse( JSON.stringify(DEFAULT_SETTINGS) );
-		this.saveSettings();
+		this.settings = structuredClone(DEFAULT_SETTINGS);
+		void this.saveSettings();
 		new Notice('Awesome Homepage plugin settings reset');
 	}
 
@@ -93,7 +94,7 @@ export default class AwesomeHomepagePlugin extends Plugin {
 	 * @param id 
 	 * @param handler 
 	 */
-	addGlobalFileDependant(id: string, handler: Function) {
+	addGlobalFileDependant(id: string, handler: () => void) {
 		this.fileDependants[id] = handler;
 	}
 
@@ -104,12 +105,12 @@ export default class AwesomeHomepagePlugin extends Plugin {
 	async refreshFileDependants() {
 		// Debounce slightly just so that batch file edits occur once
 		
-		clearTimeout(this.refreshFileDependantsTimeout);
-		this.refreshFileDependantsTimeout = setTimeout(() => {
+		window.clearTimeout(this.refreshFileDependantsTimeout);
+		this.refreshFileDependantsTimeout = window.setTimeout(() => {
 			Object.entries(this.fileDependants).forEach( ([key, handler]) => {
 				try {
 					handler();
-				} catch(e) {
+				} catch(_e) {
 					// TODO: This is never called because the functions seem to still fire without error even when a view no longer exists
 					this.removeFileDependant(key);
 				}

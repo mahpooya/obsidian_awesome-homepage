@@ -1,5 +1,6 @@
 import { TFile, TFolder } from "obsidian";
-import { PluginFolderSettings, StateSettings_0_0_5 } from "src/types/plugin-settings_0_0_5";
+// import {  StateSettings_0_0_5 } from "src/types/plugin-settings_0_0_5";//PluginFolderSettings,
+import {  StateSettings_0_3_0 } from "src/types/plugin-settings_0_3_0";//PluginFolderSettings,
 import { getGlobals } from "./stores";
 
 /////////
@@ -9,7 +10,8 @@ export interface Section {
     type: "folders" | "state" | "stateless"
     title: string,
     items: Array<TFile | TFolder>
-    settings: PluginFolderSettings | StateSettings_0_0_5,
+    // settings:  StateSettings_0_0_5,//PluginFolderSettings |
+    settings:  StateSettings_0_3_0,
 }
 
 export const orderSections = (unorderedSections: Section[]): Section[] => {
@@ -50,7 +52,8 @@ export const orderSections = (unorderedSections: Section[]): Section[] => {
 
 
 
-export function getStateSettings(name: string): StateSettings_0_0_5 {
+// export function getStateSettings(name: string): StateSettings_0_0_5 {
+export function getStateSettings(name: string): StateSettings_0_3_0 {
     const {plugin} = getGlobals();
     const allSettings = [...plugin.settings.states.visible, ...plugin.settings.states.hidden];
     for(let i=0; i<=allSettings.length; i++) {

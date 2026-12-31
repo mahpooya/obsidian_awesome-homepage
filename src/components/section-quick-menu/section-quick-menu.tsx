@@ -3,22 +3,24 @@ import * as React from "react";
 import { ArrowUpDown, LayoutGrid } from 'lucide-react';
 import classNames from 'classnames';
 import { Section } from 'src/logic/section-processes';
-import { getGlobals } from 'src/logic/stores';
+// import { getGlobals } from 'src/logic/stores';
 import { StateViewMode, StateViewOrder } from 'src/types/types-map';
 
 //////////
 //////////
 
-let tooltipTimeout: NodeJS.Timeout | null = null;
+let tooltipTimeout: number | null = null;//was NodeJS.Timeout
 
 interface SectionQuickMenuProps {
     section: Section
 }
 
 export const SectionQuickMenu = (props: SectionQuickMenuProps) => {
-    const {plugin} = getGlobals();
-    const [sortOrder, setSortOrder] = React.useState<'ascending' | 'descending'>('ascending');
-    const [viewMode, setViewMode] = React.useState<'grid' | 'list'>('grid');
+    // const {plugin} = getGlobals();
+    const [sortOrder] = React.useState<'ascending' | 'descending'>('ascending');//,setSortOrder
+    const [viewMode] = React.useState<'grid' | 'list'>('grid');//,setViewMode
+    // const sortOrder: 'ascending' | 'descending' = 'ascending';
+    // const viewMode: 'grid' | 'list' = 'grid';
     const tooltipRef = React.useRef<HTMLDivElement>(null);
 
     const viewModes = Object.values(StateViewMode);
@@ -46,13 +48,13 @@ export const SectionQuickMenu = (props: SectionQuickMenuProps) => {
 
     React.useEffect( () => {
         if(tooltip) {
-            tooltipRef.current!.style.display = 'block';
+            tooltipRef.current!.classList.add('ddc_pb_tooltip--visible');
             if(tooltipTimeout) {
-                clearTimeout(tooltipTimeout);
+                window.clearTimeout(tooltipTimeout);
                 tooltipTimeout = null;
             }
-            tooltipTimeout = setTimeout( () => {
-                tooltipRef.current!.style.display = 'none';
+            tooltipTimeout = window.setTimeout( () => {
+                tooltipRef.current!.classList.remove('ddc_pb_tooltip--visible');
                 setTooltip(null);
             }, 1000);
         }

@@ -4,6 +4,12 @@ import { DEFAULT_PLUGIN_SETTINGS_0_1_0, DEFAULT_STATE_SETTINGS_0_1_0, PluginSett
 import * as semVer from 'semver';
 import { PluginSettings } from "./types-map";
 import { DEFAULT_PLUGIN_SETTINGS_0_3_0, DEFAULT_STATE_SETTINGS_0_3_0, PluginSettings_0_3_0 } from "./plugin-settings_0_3_0";
+import {
+    // DEFAULT_FILE_TYPE_SETTINGS_0_4_0,
+    DEFAULT_PLUGIN_SETTINGS_0_4_0,
+    // FileTypeSettings_0_4_0,
+    PluginSettings_0_4_0,
+} from "./plugin-settings_0_4_0";
 import { findItemByProperty } from "./migration-helpers";
 
 ///////////
@@ -13,13 +19,14 @@ export function migrateOutdatedSettings(settings: {settingsVersion: string}): Pl
     let updatedSettings = settings;
     
     if(!settings.settingsVersion)                         updatedSettings = migrate_0_0_4_to_0_0_5(settings as unknown as PluginSettings_0_0_4);
-    if(semVer.lt(settings.settingsVersion, '0.1.0'))      updatedSettings = migrate_0_0_5_to_0_1_0(settings as unknown as PluginSettings_0_0_5);
-    if(semVer.lt(settings.settingsVersion, '0.3.0'))      updatedSettings = migrate_0_1_0_to_0_3_0(settings as unknown as PluginSettings_0_1_0);
-    
+    if(semVer.lt(updatedSettings.settingsVersion, '0.1.0'))      updatedSettings = migrate_0_0_5_to_0_1_0(updatedSettings as unknown as PluginSettings_0_0_5);
+    if(semVer.lt(updatedSettings.settingsVersion, '0.3.0'))      updatedSettings = migrate_0_1_0_to_0_3_0(updatedSettings as unknown as PluginSettings_0_1_0);
+    if(semVer.lt(updatedSettings.settingsVersion, '0.4.0'))      updatedSettings = migrate_0_3_0_to_0_4_0(updatedSettings as unknown as PluginSettings_0_3_0);
+
     if(JSON.stringify(updatedSettings) != JSON.stringify(settings)) {
-        console.log('Awesome Homepage: Migrated outdated settings');
-        console.log('Old Settings', JSON.parse(JSON.stringify(settings)));
-        console.log('New Settings', JSON.parse(JSON.stringify(updatedSettings)));
+        console.debug('Awesome Homepage: Migrated outdated settings');
+        console.debug('Old Settings', JSON.parse(JSON.stringify(settings)));
+        console.debug('New Settings', JSON.parse(JSON.stringify(updatedSettings)));
     }
 
     return updatedSettings as PluginSettings;
@@ -56,7 +63,7 @@ export function migrate_0_0_4_to_0_0_5(oldSettings: PluginSettings_0_0_4): Plugi
         // stateless // Didn't previously exist
     };
     
-    return JSON.parse(JSON.stringify(newSettings));
+    return structuredClone(newSettings);
 }
 
 function getStateDefaultView_0_0_5(name: string): StateViewMode_0_0_5 {
@@ -91,14 +98,14 @@ export function migrate_0_0_5_to_0_1_0(oldSettings: PluginSettings_0_0_5): Plugi
         loopStatesWhenCycling: DEFAULT_PLUGIN_SETTINGS_0_1_0.loopStatesWhenCycling,
 
         states: {
-            visible: oldSettings.states.visible.map((stateStr, index) => ({
-                name: oldSettings.states.visible[index].name,
-                defaultView: oldSettings.states.visible[index].defaultView,
+            visible: oldSettings.states.visible.map((state) => ({
+                name: state.name,
+                defaultView: state.defaultView,
                 link: DEFAULT_STATE_SETTINGS_0_1_0.link,
             })),
-            hidden: oldSettings.states.hidden.map((stateStr, index) => ({
-                name: oldSettings.states.hidden[index].name,
-                defaultView: oldSettings.states.hidden[index].defaultView,
+            hidden: oldSettings.states.hidden.map((state) => ({
+                name: state.name,
+                defaultView: state.defaultView,
                 link: DEFAULT_STATE_SETTINGS_0_1_0.link,
             })),
         },
@@ -113,7 +120,7 @@ export function migrate_0_0_5_to_0_1_0(oldSettings: PluginSettings_0_0_5): Plugi
 
     };
     
-    return JSON.parse(JSON.stringify(newSettings));
+    return structuredClone(newSettings);
 }
 
 ///////////
@@ -132,31 +139,65 @@ export function migrate_0_1_0_to_0_3_0(oldSettings: PluginSettings_0_1_0): Plugi
         /////////////////////////////////
 
         states: {
-            visible: oldSettings.states.visible.map((oldState, index) => {
-                const states = oldSettings.states.visible;
-                const defaultStates = DEFAULT_PLUGIN_SETTINGS_0_3_0.states.visible;
-                const defaultState = DEFAULT_STATE_SETTINGS_0_3_0
-                return {
-                    name: oldState.name,
-                    link: findItemByProperty(states, 'name', oldState.name)?.link ?? defaultState.link,
-                    defaultViewMode: findItemByProperty(states, 'name', oldState.name)?.defaultView ?? defaultState.defaultViewMode,
-                    defaultViewOrder: findItemByProperty(defaultStates, 'name', oldState.name)?.defaultViewOrder ?? DEFAULT_STATE_SETTINGS_0_3_0.defaultViewOrder,
-                    defaultViewPriorityVisibility: findItemByProperty(defaultStates, 'name', oldState.name)?.defaultViewPriorityVisibility ?? DEFAULT_STATE_SETTINGS_0_3_0.defaultViewPriorityVisibility,
-                    defaultViewPriorityGrouping: findItemByProperty(defaultStates, 'name', oldState.name)?.defaultViewPriorityGrouping ?? DEFAULT_STATE_SETTINGS_0_3_0.defaultViewPriorityGrouping,
-                }
+            visible: oldSettings.states.visible.map((oldState) => {
+              const previousState = findItemByProperty(
+                oldSettings.states.visible,
+                'name',
+                oldState.name,
+              );
+
+              const defaultState = findItemByProperty(
+                DEFAULT_PLUGIN_SETTINGS_0_3_0.states.visible,
+                'name',
+                oldState.name,
+              );
+
+              return {
+                name: oldState.name,
+                link: previousState?.link ?? DEFAULT_STATE_SETTINGS_0_3_0.link,
+                defaultViewMode:
+                  previousState?.defaultView ??
+                  DEFAULT_STATE_SETTINGS_0_3_0.defaultViewMode,
+                defaultViewOrder:
+                  defaultState?.defaultViewOrder ??
+                  DEFAULT_STATE_SETTINGS_0_3_0.defaultViewOrder,
+                defaultViewPriorityVisibility:
+                  defaultState?.defaultViewPriorityVisibility ??
+                  DEFAULT_STATE_SETTINGS_0_3_0.defaultViewPriorityVisibility,
+                defaultViewPriorityGrouping:
+                  defaultState?.defaultViewPriorityGrouping ??
+                  DEFAULT_STATE_SETTINGS_0_3_0.defaultViewPriorityGrouping,
+              };
             }),
-            hidden: oldSettings.states.hidden.map((oldState, index) => {
-                const states = oldSettings.states.hidden;
-                const defaultStates = DEFAULT_PLUGIN_SETTINGS_0_3_0.states.hidden;
-                const defaultState = DEFAULT_STATE_SETTINGS_0_3_0;
-                return {
-                    name: oldState.name,
-                    link: findItemByProperty(states, 'name', oldState.name)?.link ?? defaultState.link,
-                    defaultViewMode: findItemByProperty(states, 'name', oldState.name)?.defaultView ?? defaultState.defaultViewMode,
-                    defaultViewOrder: findItemByProperty(defaultStates, 'name', oldState.name)?.defaultViewOrder ?? defaultState.defaultViewOrder,
-                    defaultViewPriorityVisibility: findItemByProperty(defaultStates, 'name', oldState.name)?.defaultViewPriorityVisibility ?? defaultState.defaultViewPriorityVisibility,
-                    defaultViewPriorityGrouping: findItemByProperty(defaultStates, 'name', oldState.name)?.defaultViewPriorityGrouping ?? defaultState.defaultViewPriorityGrouping,
-                }
+            hidden: oldSettings.states.hidden.map((oldState) => {
+              const previousState = findItemByProperty(
+                oldSettings.states.hidden,
+                'name',
+                oldState.name,
+              );
+
+              const defaultState = findItemByProperty(
+                DEFAULT_PLUGIN_SETTINGS_0_3_0.states.hidden,
+                'name',
+                oldState.name,
+              );
+
+              return {
+                name: oldState.name,
+                link: previousState?.link ?? DEFAULT_STATE_SETTINGS_0_3_0.link,
+                defaultViewMode:
+                  previousState?.defaultView ??
+                  DEFAULT_STATE_SETTINGS_0_3_0.defaultViewMode,
+                defaultViewOrder:
+                  defaultState?.defaultViewOrder ??
+                  DEFAULT_STATE_SETTINGS_0_3_0.defaultViewOrder,
+                defaultViewPriorityVisibility:
+                  defaultState?.defaultViewPriorityVisibility ??
+                  DEFAULT_STATE_SETTINGS_0_3_0.defaultViewPriorityVisibility,
+                defaultViewPriorityGrouping:
+                  defaultState?.defaultViewPriorityGrouping ??
+                  DEFAULT_STATE_SETTINGS_0_3_0.defaultViewPriorityGrouping,
+              };
             }),
         },
 
@@ -173,5 +214,17 @@ export function migrate_0_1_0_to_0_3_0(oldSettings: PluginSettings_0_1_0): Plugi
 
     };
     
-    return JSON.parse(JSON.stringify(newSettings));
+    return structuredClone(newSettings);
+}
+
+///////////
+
+export function migrate_0_3_0_to_0_4_0(oldSettings: PluginSettings_0_3_0): PluginSettings_0_4_0 {
+    const newSettings: PluginSettings_0_4_0 = {
+        ...DEFAULT_PLUGIN_SETTINGS_0_4_0,
+        ...oldSettings,
+        settingsVersion: '0.4.0',
+        fileTypes: { ...DEFAULT_PLUGIN_SETTINGS_0_4_0.fileTypes },
+    };
+    return structuredClone(newSettings);
 }

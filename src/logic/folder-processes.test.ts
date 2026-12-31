@@ -7,7 +7,7 @@ describe("folder-processes", () => {
   describe("getSortedSectionsInFolder", () => {
     test("excludes .pbs files from all sections (0.1.3 regression)", () => {
       jest.isolateModules(() => {
-        const { TFile, TFolder } = require("obsidian");
+        const { TFile, TFolder } = require("obsidian") as typeof import('obsidian');
 
         const mdFile = new TFile("note-1.md");
         const pbsFile = new TFile("folder-settings.pbs");
@@ -35,20 +35,24 @@ describe("folder-processes", () => {
                 },
                 folders: { defaultView: "Small" as const },
                 stateless: { name: "", defaultView: "List" as const },
+	              fileTypes: {
+                 visible: ["md", "canvas", "pdf"],
+                 hidden: ["pbs"],
+               },
               },
             },
           }),
         }));
 
         jest.doMock("./section-processes", () => {
-          const actual = jest.requireActual("./section-processes");
+          const actual = jest.requireActual<typeof import('./section-processes')>("./section-processes");
           return {
             ...actual,
             getStateSettings: () => ({ name: "", defaultView: "List" }),
           };
         });
 
-        const { getSortedSectionsInFolder } = require("./folder-processes");
+        const { getSortedSectionsInFolder } = require("./folder-processes") as typeof import('./folder-processes');
         const sections = getSortedSectionsInFolder(folder);
 
         const allItems = sections.flatMap((s) => s.items);
@@ -64,7 +68,7 @@ describe("folder-processes", () => {
 
   describe("filterSectionByString", () => {
     test("filters items by name (case-insensitive)", () => {
-      const { filterSectionByString } = require("./folder-processes");
+      const { filterSectionByString } = require("./folder-processes") as typeof import('./folder-processes');
       const section = {
         type: "state" as const,
         title: "Idea",
@@ -73,7 +77,7 @@ describe("folder-processes", () => {
           { name: "Beta Document" },
           { name: "Alpha Project" },
         ] as { name: string }[],
-        settings: {} as any,
+        settings: {} as unknown,
       };
       filterSectionByString(section, "alpha");
       expect(section.items).toHaveLength(2);
@@ -81,12 +85,12 @@ describe("folder-processes", () => {
     });
 
     test("keeps all items when search string is empty", () => {
-      const { filterSectionByString } = require("./folder-processes");
+      const { filterSectionByString } = require("./folder-processes") as typeof import('./folder-processes');
       const section = {
         type: "state" as const,
         title: "Idea",
         items: [{ name: "Note1" }, { name: "Note2" }] as { name: string }[],
-        settings: {} as any,
+        settings: {} as unknown,
       };
       filterSectionByString(section, "");
       expect(section.items).toHaveLength(2);
@@ -95,18 +99,18 @@ describe("folder-processes", () => {
 
   describe("filterSectionsByString", () => {
     test("filters non-folder sections only", () => {
-      const { filterSectionsByString } = require("./folder-processes");
+      const { filterSectionsByString } = require("./folder-processes") as typeof import('./folder-processes');
       const stateSection = {
         type: "state" as const,
         title: "Idea",
         items: [{ name: "Alpha Note" }, { name: "Beta Document" }] as { name: string }[],
-        settings: {} as any,
+        settings: {} as unknown,
       };
       const folderSection = {
         type: "folders" as const,
         title: "folders",
         items: [{ name: "FolderA" }] as { name: string }[],
-        settings: {} as any,
+        settings: {} as unknown,
       };
       filterSectionsByString([stateSection, folderSection], "alpha");
       expect(stateSection.items).toHaveLength(1);

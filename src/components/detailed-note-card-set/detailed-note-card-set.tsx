@@ -1,8 +1,7 @@
 import './detailed-note-card-set.scss';
-import { TAbstractFile, TFile, TFolder } from "obsidian";
+import { TAbstractFile, TFile } from "obsidian";
 import * as React from "react";
 import { DetailedNoteCard } from "../cards/detailed-note-card/detailed-note-card";
-import { CardBrowserContext } from '../card-browser/card-browser';
 
 /////////
 /////////
@@ -12,9 +11,11 @@ interface DetailedNoteCardSetProps {
 }
 export const DetailedNoteCardSet = (props: DetailedNoteCardSetProps) => {
     
-    const cards = props.files.map( file => {
+    const cards = props.files
+	    .filter((file): file is TFile => file instanceof TFile)
+	    .map( file => {
         return <DetailedNoteCard
-            file = {file as TFile}
+            file = {file}
             key = {file.path}
         />
     });

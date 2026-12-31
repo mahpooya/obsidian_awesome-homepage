@@ -2,11 +2,11 @@ import './folder-button.scss';
 import { TFolder } from "obsidian";
 import * as React from "react";
 import { registerFolderContextMenu } from 'src/context-menus/folder-context-menu';
-import { getProjectExcerpt, isProjectFolder } from 'src/logic/folder-processes';
+// import { getProjectExcerpt, isProjectFolder } from 'src/logic/folder-processes';
 import { CardBrowserContext } from '../card-browser/card-browser';
 import { getFolderSettings } from 'src/utils/file-manipulation';
 import classNames from 'classnames';
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtomValue } from 'jotai';
 import { getGlobals, showHiddenFoldersAtom } from 'src/logic/stores';
 
 /////////
@@ -25,7 +25,7 @@ export const FolderButton = (props: FolderButtonProps) => {
 
     const [isHidden, setIsHidden] = React.useState(true);
     const showHidden = useAtomValue(showHiddenFoldersAtom);
-    const [excerpt, setExcerpt] = React.useState<null|string>('');
+    // const [excerpt, setExcerpt] = React.useState<null|string>('');
 
     const name = props.folder.name;
 
@@ -36,12 +36,12 @@ export const FolderButton = (props: FolderButtonProps) => {
             folder: props.folder,
             onFolderChange: () => {
                 // Slight delay so that settings changes get picked up
-                setTimeout( async () => {
-                    applyFolderSettings()
+                window.setTimeout(() => {
+                    void applyFolderSettings()
                 }, 200)
             }
         });
-        applyFolderSettings();
+        void applyFolderSettings();
     }, [])
 
     ////////
@@ -65,14 +65,14 @@ export const FolderButton = (props: FolderButtonProps) => {
     ///////
     ///////
 
-    async function getExcerpt(folder:TFolder) {
-        // if(await isProjectFolder(plugin, folder)) {
-        //     const excerpt = await getProjectExcerpt(plugin, folder);
-        //     setExcerpt(excerpt);
-        // } else {
-        //     // It's a category folder, so no excerpt yet
-        // }
-    }
+    // async function getExcerpt(folder:TFolder) {
+    //     // if(await isProjectFolder(plugin, folder)) {
+    //     //     const excerpt = await getProjectExcerpt(plugin, folder);
+    //     //     setExcerpt(excerpt);
+    //     // } else {
+    //     //     // It's a category folder, so no excerpt yet
+    //     // }
+    // }
 
     async function applyFolderSettings() {
         const settings = await getFolderSettings(v, props.folder);

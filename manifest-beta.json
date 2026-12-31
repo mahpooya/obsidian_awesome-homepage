@@ -2,12 +2,8 @@
 	"id": "awesome-homepage",
 	"name": "Awesome Homepage",
 	"version": "1.1.0",
-	"minAppVersion": "1.00.0",
+	"minAppVersion": "1.13.0",
 	"description": "Replaces your obsidian new tab window with an awesome browsable list of the files and folders in your vault.",
 	"author": "Mahpooya Damavand",
-	"isDesktopOnly": false,
-	
-	"originalAuthor": "Dale de Silva",
-	"originalAuthorUrl": "https://designdebt.club",
-	"originalFundingUrl": "https://ko-fi.com/daledesilva"
+	"isDesktopOnly": false
 }

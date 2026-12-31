@@ -6,6 +6,8 @@ import { describe, expect, test, jest } from "@jest/globals";
 
 describe("processFrontMatterPreserveTimestamp", () => {
   test("restores mtime after processFrontMatter (0.3.1 regression)", async () => {
+	  let processPromise: Promise<unknown> | undefined;
+
     jest.isolateModules(() => {
       const origMtime = 1000000;
       const mockFile = {
@@ -14,9 +16,10 @@ describe("processFrontMatterPreserveTimestamp", () => {
       };
 
       const modifyCalls: Array<{ content: string; options?: { mtime: number } }> = [];
-      const processFrontMatterCalls: Array<(processor: (fm: any) => void) => void> = [];
+      // noinspection JSMismatchedCollectionQueryUpdate
+	    const processFrontMatterCalls: Array<(processor: (fm: unknown) => void) => void> = [];
 
-      const mockProcessFrontMatter = jest.fn().mockImplementation(async (file: any, processor: (fm: any) => void) => {
+      const mockProcessFrontMatter = jest.fn().mockImplementation(async (file: unknown, processor: (fm: unknown) => void) => {
         processFrontMatterCalls.push(processor);
         processor({ state: "Idea" });
       });
@@ -24,7 +27,7 @@ describe("processFrontMatterPreserveTimestamp", () => {
       const mockVault = {
         getAbstractFileByPath: jest.fn().mockReturnValue(mockFile),
         read: jest.fn().mockResolvedValue("---\nstate: Idea\n---\n\nContent"),
-        modify: jest.fn().mockImplementation((_file: any, content: string, options?: { mtime: number }) => {
+        modify: jest.fn().mockImplementation((_file: unknown, content: string, options?: { mtime: number }) => {
           modifyCalls.push({ content, options });
         }),
       };
@@ -43,15 +46,24 @@ describe("processFrontMatterPreserveTimestamp", () => {
         }),
       }));
 
-      const { processFrontMatterPreserveTimestamp } = require("./frontmatter-processes");
+      const { processFrontMatterPreserveTimestamp } = require("./frontmatter-processes") as typeof import('./frontmatter-processes');
 
-      return processFrontMatterPreserveTimestamp(mockFile as any, (frontmatter: any) => {
-        frontmatter.state = "Drafting";
-      }).then(() => {
-        expect(mockVault.modify).toHaveBeenCalled();
-        const modifyCall = modifyCalls[modifyCalls.length - 1];
-        expect(modifyCall?.options?.mtime).toBe(origMtime);
-      });
+	    processPromise = processFrontMatterPreserveTimestamp(mockFile, (frontmatter: unknown) => {
+		    // @ts-ignore
+		    frontmatter.state = "Drafting";
+	    }).then(() => {
+		    expect(mockVault.modify).toHaveBeenCalled();
+		    const modifyCall = modifyCalls[modifyCalls.length - 1];
+		    expect(modifyCall?.options?.mtime).toBe(origMtime);
+	    });
+
+
     });
+
+	  if (!processPromise) {
+      throw new Error("processFrontMatterPreserveTimestamp was not executed");
+    }
+
+    await processPromise;
   });
 });

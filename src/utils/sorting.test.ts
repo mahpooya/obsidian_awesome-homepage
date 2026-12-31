@@ -9,19 +9,25 @@ import {
   sortItemsByPriorityThenCreationDate,
   sortItemsByPriorityThenModifiedDate,
 } from "./sorting";
+import { PrioritySettings } from "src/types/types-map";
 
 jest.mock("src/logic/frontmatter-processes", () => ({
-  getFilePrioritySettings: (file: TFile) => (file as any).__priority || null,
+	getFilePrioritySettings: (file: TFile) =>
+   (file as TFile & { __priority?: PrioritySettings }).__priority ?? null,
 }));
 
 function makeFile(name: string, ctime: number, mtime: number, priority?: "High" | "Low") {
-  const f = new TFile(name, ctime, mtime) as any;
+  const f = new TFile() as unknown;
+	f.name = name;
+	f.stat = { ctime, mtime };
   f.__priority = priority ? { name: priority } : null;
   return f as TFile;
 }
 
 function makeFolder(name: string) {
-  return new TFolder(name);
+  const folder = new TFolder() as TFolder & { name: string };
+  folder.name = name;
+  return folder;
 }
 
 describe("sorting utils", () => {
@@ -50,7 +56,9 @@ describe("sorting utils", () => {
   });
 
   test("sortItemsByPriority puts High before Low and leaves folders", () => {
-    const out = sortItemsByPriority([folder, fB, fA, fC]).map((i) => (i as any).name || "folder");
+    const out = sortItemsByPriority([folder, fB, fA, fC]).map((item) =>
+      item instanceof TFolder ? "folder" : item.name
+    );
     // High a.md should come before Low b.md; folder unchanged relative where equal-comparisons occur
     expect(out).toContain("a.md");
     expect(out.indexOf("a.md")).toBeLessThan(out.indexOf("b.md"));
@@ -58,20 +66,26 @@ describe("sorting utils", () => {
 
   test("sortItemsByPriorityThenName", () => {
     const out = sortItemsByPriorityThenName([fB, fA, fC], "ascending");
-    const names = out.map((i) => (i as any).name);
+	  const names = out
+	    .filter((item): item is TFile => item instanceof TFile)
+	    .map((item) => item.name);
     // Within same priority, name ascending; High before Low; nulls after defined priorities
     expect(names.indexOf("a.md")).toBeLessThan(names.indexOf("b.md"));
   });
 
   test("sortItemsByPriorityThenCreationDate", () => {
     const out = sortItemsByPriorityThenCreationDate([fB, fA, fC], "ascending");
-    const names = out.map((i) => (i as any).name);
+	  const names = out
+	    .filter((item): item is TFile => item instanceof TFile)
+	    .map((item) => item.name);
     expect(names.indexOf("a.md")).toBeLessThan(names.indexOf("b.md"));
   });
 
   test("sortItemsByPriorityThenModifiedDate", () => {
     const out = sortItemsByPriorityThenModifiedDate([fB, fA, fC], "descending");
-    const names = out.map((i) => (i as any).name);
+	  const names = out
+	    .filter((item): item is TFile => item instanceof TFile)
+	    .map((item) => item.name);
     expect(names.indexOf("a.md")).toBeLessThan(names.indexOf("b.md"));
   });
 });

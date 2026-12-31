@@ -12,7 +12,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
     children
 }: TooltipProps) => {
 
-    const hideTimeout = React.useRef<NodeJS.Timeout | null>(null);
+    // const hideTimeout = React.useRef<number | null>(null);//was NodeJS.Timeout
 
     return (
         <Tippy

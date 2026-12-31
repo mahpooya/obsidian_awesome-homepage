@@ -1,8 +1,8 @@
-import { Keyboard } from "lucide-react";
-import { App, Modal, Notice, Setting, TFile } from "obsidian";
+// import { Keyboard } from "lucide-react";
+import { Modal, Setting, TFile } from "obsidian";
 import { getGlobals } from "src/logic/stores";
-import { createFolder, createProject, renameTFile } from "src/utils/file-manipulation";
-import { folderPathSanitize, sanitizeFileFolderName } from "src/utils/string-processes";
+import { renameTFile } from "src/utils/file-manipulation";//createFolder, createProject,
+import { sanitizeFileFolderName } from "src/utils/string-processes";//folderPathSanitize,
 
 /////////
 /////////
@@ -41,21 +41,22 @@ export class RenameFileModal extends Modal {
 		titleEl.setText('Rename file');
 		contentEl.createEl('p', {text: `Don't include file extension.`});
 		
-        const inputSetting = new Setting(contentEl)
+        // const inputSetting =
+        new Setting(contentEl)
             .setClass('awesome-homepage_setting')
             .setName('File name')
             .addText((text) => {
                 text.setValue(this.name);
-                text.inputEl.addEventListener('blur', async (e) => {
+                text.inputEl.addEventListener('blur', (_e) => {
                     this.name = sanitizeFileFolderName(text.getValue());
 					if(this.name.trim() === '') this.name = 'Unnamed';
 					text.inputEl.value = this.name;
                 });
-                text.inputEl.addEventListener('keyup', async (event) => {
-                    if ((event as KeyboardEvent).key === "Enter") {
+                text.inputEl.addEventListener('keyup', (event) => {
+                    if ((event).key === "Enter") {
 						this.name = sanitizeFileFolderName(text.getValue());
 						if(this.name.trim() === '') this.name = 'Unnamed';
-                        renameTFile(this.file, this.name);
+                        void renameTFile(this.file, this.name);
 						this.resolveModal(this.file);
 						this.close();
                     }
@@ -77,7 +78,7 @@ export class RenameFileModal extends Modal {
 			confirmBtn.setCta();
 			confirmBtn.setButtonText('Save');
 			confirmBtn.onClick(() => {
-				renameTFile(this.file, this.name);	// TODO: If this fails, the modal should report a fail
+				void renameTFile(this.file, this.name);	// TODO: If this fails, the modal should report a fail
 				this.resolveModal(this.file);
 				this.close();
 			})

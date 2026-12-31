@@ -1,5 +1,5 @@
 import './list-note-card-set.scss';
-import { TAbstractFile, TFile, TFolder } from "obsidian";
+import { TAbstractFile, TFile } from "obsidian";
 import * as React from "react";
 import { ListNoteCard } from '../cards/list-note-card/list-note-card';
 
@@ -11,11 +11,13 @@ interface ListNoteCardSetProps {
 }
 export const ListNoteCardSet = (props: ListNoteCardSetProps) => {
 
-    const cards = props.files.map( file => {
+    const cards = props.files
+	    .filter((file): file is TFile => file instanceof TFile)
+	    .map( file => {
         return (
             <ListNoteCard
                 key = {file.path}
-                file = {file as TFile}
+                file = {file}
             />
         )
     });

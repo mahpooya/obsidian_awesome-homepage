@@ -4,19 +4,20 @@ import { LayoutGrid } from 'lucide-react';
 import classNames from 'classnames';
 import { Section } from 'src/logic/section-processes';
 import { folderSettingsAtom } from 'src/logic/stores';
-import { useAtom } from 'jotai';
+import { useAtomValue } from 'jotai';
 
 //////////
 //////////
 
-let tooltipTimeout: NodeJS.Timeout | null = null;
+let tooltipTimeout: number | null = null;//was NodeJS.Timeout
 
 interface FolderQuickMenuProps {
     section: Section
 }
 
+// noinspection JSUnusedLocalSymbols
 export const FolderQuickMenu = (props: FolderQuickMenuProps) => {
-    const [folderSettings, setFolderSettings] = useAtom(folderSettingsAtom);
+    const folderSettings = useAtomValue(folderSettingsAtom);
     const tooltipRef = React.useRef<HTMLDivElement>(null);
     const [tooltip, setTooltip] = React.useState<"viewMode" | null>(null);
 
@@ -28,13 +29,13 @@ export const FolderQuickMenu = (props: FolderQuickMenuProps) => {
 
     React.useEffect( () => {
         if(tooltip) {
-            tooltipRef.current!.style.display = 'block';
+            tooltipRef.current!.classList.add('ddc_pb_tooltip--visible');
             if(tooltipTimeout) {
-                clearTimeout(tooltipTimeout);
+                window.clearTimeout(tooltipTimeout);
                 tooltipTimeout = null;
             }
-            tooltipTimeout = setTimeout( () => {
-                tooltipRef.current!.style.display = 'none';
+            tooltipTimeout = window.setTimeout( () => {
+                tooltipRef.current!.classList.remove('ddc_pb_tooltip--visible');
                 setTooltip(null);
             }, 1000);
         }

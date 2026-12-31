@@ -9,9 +9,9 @@ import { getPriorityByName } from "./get-priority-by-name";
 
 ////////////
 
-export const getFileFrontmatter = (file: TFile): {} | FrontMatterCache => {
+export const getFileFrontmatter = (file: TFile): Record<string, unknown> | FrontMatterCache => {
     const {plugin} = getGlobals();
-    let frontmatter: {} | FrontMatterCache = {};
+    let frontmatter: Record<string, unknown> | FrontMatterCache = {};
     
     let metadataCache;
     if(plugin.app.metadataCache) metadataCache = plugin.app.metadataCache;
@@ -34,35 +34,45 @@ export const getFileFrontmatter = (file: TFile): {} | FrontMatterCache => {
 /**
  * Wrapper for processFrontMatter that preserves the file's modified timestamp
  */
-export const processFrontMatterPreserveTimestamp = async (file: TFile, processor: (frontmatter: any) => void): Promise<void> => {
-    const {plugin} = getGlobals();
-    
+export const processFrontMatterPreserveTimestamp = async (
+  file: TFile,
+  processor: (frontmatter: FrontMatterCache) => void
+): Promise<void> => {
+    const { plugin } = getGlobals();
+
     // Capture the current modified time
     const origMtime = file.stat.mtime;
-    
+
     // Process the frontmatter (this will update the modified time)
     await plugin.app.fileManager.processFrontMatter(file, processor);
-    
+
     // Restore the original modified time
     // Get a new cache because the file's been modified recently and we have an old reference
     const fileCache = plugin.app.vault.getAbstractFileByPath(file.path);
+
+    if (!(fileCache instanceof TFile)) {
+        throw new Error(`File not found or is no longer a file: ${file.path}`);
+    }
+
     const content = await plugin.app.vault.read(fileCache);
+
     await plugin.app.vault.modify(fileCache, content, {
         mtime: origMtime,
     });
-}
+};
 
 /**
  * Wrapper for processFrontMatter that allows the modified timestamp to be updated
  */
-export const processFrontMatterUpdateTimestamp = async (file: TFile, processor: (frontmatter: any) => void): Promise<void> => {
+export const processFrontMatterUpdateTimestamp = async (file: TFile, processor: (frontmatter: unknown) => void): Promise<void> => {
     const {plugin} = getGlobals();
     await plugin.app.fileManager.processFrontMatter(file, processor);
 }
 
 export const setFileFrontmatter = (file: TFile, newFrontmatter: FrontMatterCache) => {
     const {plugin} = getGlobals();
-    plugin.app.fileManager.processFrontMatter(file, (frontmatter) => {
+    void plugin.app.fileManager.processFrontMatter(file, (frontmatter) => {
+        // noinspection JSUnusedAssignment
         frontmatter = newFrontmatter;
     });
 }
@@ -71,30 +81,28 @@ export const getFileStateSettings = (file: TFile): null | StateSettings => {
     const frontmatter = getFileFrontmatter(file);
     if(!frontmatter) return null;
 
-    if((frontmatter as FrontMatterCache).state) {
-        const stateName = (frontmatter as FrontMatterCache).state;
-        if(stateName) {
-            return getStateByName(stateName);
-        } else {
-            return null;
-        }
+
+    const stateName: unknown = frontmatter.state;
+
+    if (typeof stateName !== "string" || !stateName) {
+        return null;
     }
-    return null;
+
+    return getStateByName(stateName);
 }
+
 
 export const getFilePrioritySettings = (file: TFile): null | PrioritySettings => {
     const frontmatter = getFileFrontmatter(file);
     if(!frontmatter) return null;
 
-    if((frontmatter as FrontMatterCache).priority) {
-        const priorityName = (frontmatter as FrontMatterCache).priority;
-        if(priorityName) {
-            return getPriorityByName(priorityName);
-        } else {
-            return null;
-        }
+    const priorityName: unknown = frontmatter.priority;
+
+    if (typeof priorityName !== "string" || !priorityName) {
+        return null;
     }
-    return null;
+
+    return getPriorityByName(priorityName);
 }
 
 export const getFileStateName = (file: TFile): null | string => {
@@ -129,7 +137,7 @@ export const setFileState = async (file: TFile, stateSettings: null | StateSetti
                 // NOTE: delete frontmatter['state']; // This doesn't work
             }
         });
-        plugin.refreshFileDependants();
+        void plugin.refreshFileDependants();
         return true;
     } catch(e) {
         error(e);
@@ -161,7 +169,7 @@ export const setFilePriority = async (file: TFile, prioritySettings: null | Prio
                 // NOTE: delete frontmatter['priority']; // This doesn't work
             }
         });
-        plugin.refreshFileDependants();
+        void plugin.refreshFileDependants();
         return true;
     } catch(e) {
         error(e);
@@ -169,13 +177,15 @@ export const setFilePriority = async (file: TFile, prioritySettings: null | Prio
     }
 }
 
-export const getFileAliases = (file: TFile): null | string => {
+export const getFileAliases = (file: TFile): null | string[] => {
     const frontmatter = getFileFrontmatter(file);
     if(!frontmatter) return null;
 
-    if((frontmatter as FrontMatterCache).aliases) {
-        const aliases = (frontmatter as FrontMatterCache).aliases;
-        return aliases;
+    const aliases: unknown = frontmatter.aliases;
+
+    if (!Array.isArray(aliases) || !aliases.every((alias): alias is string => typeof alias === "string")) {
+        return null;
     }
-    return null;
+
+    return aliases.length > 0 ? aliases : null;
 }

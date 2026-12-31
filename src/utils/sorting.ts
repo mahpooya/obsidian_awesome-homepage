@@ -1,4 +1,4 @@
-import { TAbstractFile, TFile, TFolder } from "obsidian";
+import { TAbstractFile, TFile } from "obsidian";
 import { getFilePrioritySettings } from "src/logic/frontmatter-processes";
 import { StateSettings, StateViewOrder } from "src/types/types-map";
 
@@ -6,7 +6,7 @@ import { StateSettings, StateViewOrder } from "src/types/types-map";
 //////////////////
 
 export function sortItems(items: Array<TAbstractFile>, stateSettings: StateSettings): TAbstractFile[] {
-    let sortedItems: TAbstractFile[] = [];
+    let sortedItems: TAbstractFile[];
 
     if(stateSettings.defaultViewPriorityGrouping) {
         if(stateSettings?.defaultViewOrder === StateViewOrder.AliasOrFilename) {
@@ -55,8 +55,8 @@ export function sortItemsByCreationDate(items: Array<TAbstractFile>, direction: 
     sortedItems.sort( (a: TAbstractFile, b: TAbstractFile) => {
         if(!(a instanceof TFile) || !(b instanceof TFile)) return 0;
 
-        const aCtime = (a as TFile).stat.ctime;
-        const bCtime = (b as TFile).stat.ctime;
+        const aCtime = (a).stat.ctime;
+        const bCtime = (b).stat.ctime;
 
         if(direction === 'ascending') {
             return aCtime - bCtime;
@@ -74,8 +74,8 @@ export function sortItemsByModifiedDate(items: Array<TAbstractFile>, direction: 
     sortedItems.sort( (a: TAbstractFile, b: TAbstractFile) => {
         if(!(a instanceof TFile) || !(b instanceof TFile)) return 0;
 
-        const aMtime = (a as TFile).stat.mtime;
-        const bMtime = (b as TFile).stat.mtime;
+        const aMtime = (a).stat.mtime;
+        const bMtime = (b).stat.mtime;
 
         if(direction === 'ascending') {
             return aMtime - bMtime;
@@ -87,60 +87,49 @@ export function sortItemsByModifiedDate(items: Array<TAbstractFile>, direction: 
     return sortedItems;
 }
 
-export function sortItemsByPriority(items: Array<TAbstractFile>): TAbstractFile[] {
-    const sortedItems = [...items];
+export function sortItemsByPriority(
+  items: TAbstractFile[],
+): TAbstractFile[] {
+  const sortedItems = [...items];
 
-    sortedItems.sort( (a: TAbstractFile, b: TAbstractFile) => {
-        // Don't sort if either aren't files as non-files don't have priorities.
-        if(a instanceof TFolder || b instanceof TFolder) return 0;
+  sortedItems.sort((a, b) => {
+    // Don't sort if either item is a folder.
+    if (!(a instanceof TFile) || !(b instanceof TFile)) {
+      return 0;
+    }
 
-        const aPriority = getFilePrioritySettings(a as TFile);
-        const bPriority = getFilePrioritySettings(b as TFile);
+    const aPriority = getFilePrioritySettings(a);
+    const bPriority = getFilePrioritySettings(b);
 
-        if(aPriority && !bPriority) {
-            // b is null
-            if(aPriority.name === 'High') {
-                return -1;
-            } else {
-                return 1;
-            }
-        }
+    if (!aPriority && !bPriority) return 0;
+    if (!aPriority) return bPriority.name === "High" ? 1 : -1;
+    if (!bPriority) return aPriority.name === "High" ? -1 : 1;
 
-        if(!aPriority && bPriority) {
-            // a is null
-            if(bPriority.name === 'High') {
-                return 1;
-            } else {
-                return -1;
-            }
-        }
-        
-        if(aPriority && bPriority) {
-            if(aPriority.name === bPriority.name) return 0;
-            else if(aPriority.name === 'High' && bPriority.name === 'Low') return -1;
-            else if(aPriority.name === 'Low' && bPriority.name === 'High') return 1;
-        }
+    if (aPriority.name === bPriority.name) return 0;
 
-        return 0;
-    })
+    return aPriority.name === "High" ? -1 : 1;
+  });
 
-    return sortedItems;
+  return sortedItems;
 }
 
 export function sortItemsByPriorityThenName(items: Array<TAbstractFile>, direction: 'ascending' | 'descending'): TAbstractFile[] {
     const itemsSortedByName = sortItemsByName(items, direction);
+    // noinspection UnnecessaryLocalVariableJS
     const itemsSortedByNameAndPriority = sortItemsByPriority(itemsSortedByName);
     return itemsSortedByNameAndPriority;
 }
 
 export function sortItemsByPriorityThenCreationDate(items: Array<TAbstractFile>, direction: 'ascending' | 'descending'): TAbstractFile[] {
     const itemsSortedByCreationDate = sortItemsByCreationDate(items, direction);
+		// noinspection UnnecessaryLocalVariableJS
     const itemsSortedByCreationDateAndPriority = sortItemsByPriority(itemsSortedByCreationDate);
     return itemsSortedByCreationDateAndPriority;
 }
 
 export function sortItemsByPriorityThenModifiedDate(items: Array<TAbstractFile>, direction: 'ascending' | 'descending'): TAbstractFile[] {
     const itemsSortedByModifiedDate = sortItemsByModifiedDate(items, direction);
+		// noinspection UnnecessaryLocalVariableJS
     const itemsSortedByModifiedDateAndPriority = sortItemsByPriority(itemsSortedByModifiedDate);
     return itemsSortedByModifiedDateAndPriority;
 }

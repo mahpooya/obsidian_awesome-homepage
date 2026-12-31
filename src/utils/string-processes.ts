@@ -24,13 +24,13 @@ export const singleOrPlural = (count: number, singleVersion: string, pluralVersi
 /**
  * Removes characters from a string that cannot be used in filenames and returns a new string.
  */
-let illegalRe = /[\/\?<>\\:\*\|"]/g;
-let controlRe = /[\x00-\x1f\x80-\x9f]/g;
-let reservedRe = /^\.+$/;
-let windowsReservedRe = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
-let windowsTrailingRe = /[\. ]+$/;
-let linkRe = /[\[\]]/g;
-
+const illegalRe = /[/?<>\\:*|"]/g;
+// eslint-disable-next-line no-control-regex -- Windows filenames must reject ASCII control characters.
+const controlRe = /[\x00-\x1f\x80-\x9f]/g;
+const reservedRe = /^\.+$/;
+const windowsReservedRe = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
+const windowsTrailingRe = /[. ]+$/;
+const linkRe = /[\x5B\x5D]/g;
 
 export function sanitizeFileFolderName(name: string) {
 	return name
@@ -44,6 +44,7 @@ export function sanitizeInternalLinkName(name: string) {
 	// Sanitise as filename first, because any internal link can become a file
 	const validFilename = sanitizeFileFolderName(name);
 	// Remove any link brackets so they don't interfere witht he outter link brackets
+	// noinspection UnnecessaryLocalVariableJS
 	const validInternalLink = validFilename.replace(linkRe, '');
 	return validInternalLink;
 }
@@ -138,7 +139,7 @@ export function parseFilepath(filepath: string): { folderpath: string; basename:
     const basename = extIndex >= 0 ? filename.slice(0, extIndex) : filename;
 
     // Handle folderpath - check if it's root directory first
-    let folderpath = '';
+    let folderpath;
     if (segments.length === 1 && segments[0] === '') {
         // Root directory case
         folderpath = '/';
@@ -202,7 +203,7 @@ export function simplifyWhiteSpace(text: string): string {
     }
     // Ensure we have a space after the period if it's at the end
     if (result.endsWith('.')) {
-        result = result + ' ';
+        result += ' ';
     }
     return result.trim();
 }
@@ -224,10 +225,10 @@ export function removeInlineCode(text: string) {
     return text.replace(/`([^`]+)`/g, '$1');
 }
 export function removeImages(text: string) {
-    return text.replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1');
+    return text.replace(/!\[([^\]]*)]\([^)]+\)/g, '$1');
 }
 export function removeLinks(text: string) {
-    return text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+    return text.replace(/\[([^\]]+)]\([^)]+\)/g, '$1');
 }
 export function removeBlockquotes(text: string) {
     return text.replace(/^>\s+/gm, '');
@@ -241,12 +242,15 @@ export function removeHorizontalRules(text: string) {
     result = result.replace(/\n{3,}/g, '\n\n');
     return result;
 }
-export function removeInternalLinks(text: string) {
-    return text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, p1, p2) => (p2 ? p2 : p1));
+export function removeInternalLinks(text: string): string {
+  return text.replace(
+    /\[\[([^\]|]+)(?:\|([^\]]+))?]]/g,
+    (_match: string, link: string, alias?: string): string => alias ?? link,
+  );
 }
 export function removeCallouts(text: string) {
     // Only remove lines that start with '> [!' (callout indicator)
-    return text.replace(/^>\s*\[![^\]]*\].*$/gm, '');
+    return text.replace(/^>\s*\[![^\]]*].*$/gm, '');
 }
 export function removeTags(text: string) {
     return text.replace(/#([^\s#]+)/g, '$1');
@@ -260,7 +264,7 @@ export function removeComments(text: string) {
 }
 export function removeEscapeCharacters(text: string) {
     // Remove a single backslash before markdown special characters
-    return text.replace(/\\([`*_{}\[\]()#+\-!])/g, '$1');
+    return text.replace(/\\([`*_{}\x5B\x5D()#+\-!])/g, "$1");
 }
 
 export function removeMarkdownCharacters(text: string): string {

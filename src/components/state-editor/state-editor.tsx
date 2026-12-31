@@ -2,7 +2,7 @@ import { Root, createRoot } from 'react-dom/client';
 import * as React from "react";
 import { ItemInterface, ReactSortable } from "react-sortablejs";
 import './state-editor.scss';
-import { StateSettingsModalBase } from 'src/modals/state-settings-modal-base/state-settings-modal-base';
+// import { StateSettingsModalBase } from 'src/modals/state-settings-modal-base/state-settings-modal-base';
 import { GripVertical, Plus, Settings, Trash } from 'lucide-react';
 import classNames from 'classnames';
 import { EditStateModal } from 'src/modals/edit-state-modal/edit-state-modal';
@@ -15,18 +15,18 @@ import { NewHiddenStateModal } from 'src/modals/new-hidden-state-modal/new-hidde
 //////////
 
 export function insertStateEditor(containerEl: HTMLElement) {
-    const {plugin} = getGlobals();
+    // const {plugin} = getGlobals();
     let root: Root;
 
     const sectionEl = containerEl.createDiv('ddc_pb_settings-sub-section');
     const contentEl = sectionEl.createDiv();
-    this.root = createRoot(contentEl);
+    root = createRoot(contentEl);
     renderView();
 
     ////////
 
     function renderView() {
-        this.root.render(
+        root.render(
             // <PluginContext.Provider value={this.plugin}>
             <StateEditor/>
             // </PluginContext.Provider>
@@ -50,28 +50,30 @@ export function insertStateEditor(containerEl: HTMLElement) {
 	// });
 }
 
-interface StateEditorProps {}
+// interface StateEditorProps {}
 
-export const StateEditor = (props: StateEditorProps) => {
+export const StateEditor = () => {//props: StateEditorProps
     const {plugin} = getGlobals();
     const [visibleStates, setVisibleStates] = React.useState<StateItem[]>( convertToStateItems(plugin.settings.states.visible) );
     const [hiddenStates, setHiddenStates] = React.useState<StateItem[]>( convertToStateItems(plugin.settings.states.hidden) );
     const [isDragging, setIsDragging] = React.useState<boolean>( false );
+    // noinspection JSMismatchedCollectionQueryUpdate
     const deletedStates: StateItem[] = [];
 
     return <>
         <div
-            className = 'ddc_pb_section-header'
+            className = 'ddc_pb_section-header ddc_pb_states-section-list'
         >
 
             <div className="ddc_pb_states-section">
                 <h3>Visible states</h3>
                 <ReactSortable
                     list = {visibleStates}
-                    setList = { async (stateItems) => {
-                        plugin.settings.states.visible = convertToStates(stateItems);
-                        await plugin.saveSettings();
-                        setVisibleStates(stateItems);
+                    setList = { (newState: StateItem[]) => {
+                        plugin.settings.states.visible = convertToStates(newState);
+                        void plugin.saveSettings().then(() => {
+                            setVisibleStates(newState);
+                        });
                     }}
                     group = 'states'
                     animation = {200}
@@ -97,22 +99,27 @@ export const StateEditor = (props: StateEditorProps) => {
                             </div>
                             <Settings
                                 className = 'ddc_pb_icon ddc_pb_settings-icon'
-                                onClick = { async () => {
+                                onClick = {() => {
                                     new EditStateModal({
                                         stateSettings: stateItem.stateSettings,
-                                        onSuccess: async (modifiedState) => {
-                                            const newStates = plugin.settings.states.visible.map((stateInArray) => {
-                                                // Cycle through all states in the settings and update the one that matches this stateItem's name
-                                                if(stateInArray.name === stateItem.stateSettings.name) {
-                                                    stateInArray.name = modifiedState.name;
-                                                    stateInArray.defaultViewMode = modifiedState.defaultViewMode;
-                                                    stateInArray.link = modifiedState.link;
-                                                }
-                                                return stateInArray;
-                                            })
-                                            await plugin.saveSettings();
-                                            setVisibleStates( convertToStateItems(newStates) );
-                                        }
+	                                      onSuccess: (modifiedState) => {
+	                                          void (async () => {
+	                                              const newStates = plugin.settings.states.visible.map((stateInArray) => {
+	                                                  if (stateInArray.name === stateItem.stateSettings.name) {
+	                                                      return {
+	                                                          ...stateInArray,
+	                                                          name: modifiedState.name,
+	                                                          defaultViewMode: modifiedState.defaultViewMode,
+	                                                          link: modifiedState.link,
+	                                                      };
+	                                                  }
+
+	                                                  return stateInArray;
+	                                              });
+	                                              await plugin.saveSettings();
+	                                              setVisibleStates(convertToStateItems(newStates));
+	                                          })();
+	                                      },
                                     }).open();
                                 }}
                             />
@@ -122,14 +129,17 @@ export const StateEditor = (props: StateEditorProps) => {
                 <div className="ddc_pb_states-button-group">
                 <button
                         className = "ddc_pb_add-button"
-                        onClick = { async () => {
+                        onClick = {() => {
                             new NewVisibleStateModal({
-                                onSuccess: async (newState) => {
-                                    const newStates = plugin.settings.states.visible;
-                                    newStates.push(newState);
-                                    await plugin.saveSettings();
-                                    setVisibleStates( convertToStateItems(newStates) );
-                                }
+	                              onSuccess: (newState) => {
+	                                  void (async () => {
+	                                      const newStates = plugin.settings.states.visible;
+	                                      newStates.push(newState);
+
+	                                      await plugin.saveSettings();
+	                                      setVisibleStates(convertToStateItems(newStates));
+	                                  })();
+	                              },
                             }).open();
                         }}
                     >
@@ -142,10 +152,11 @@ export const StateEditor = (props: StateEditorProps) => {
                 <h3>Hidden states</h3>
                 <ReactSortable
                     list = {hiddenStates}
-                    setList = { async (stateItems) => {
+                    setList = { (stateItems) => {
                         plugin.settings.states.hidden = convertToStates(stateItems);
-                        await plugin.saveSettings();
-                        setHiddenStates(stateItems);
+                        void plugin.saveSettings().then(() => {
+                            setHiddenStates(stateItems);
+                        });
                     }}
                     onStart = {() => {
                         setIsDragging(true);
@@ -171,22 +182,25 @@ export const StateEditor = (props: StateEditorProps) => {
                             </div>
                             <Settings
                                 className = 'ddc_pb_icon ddc_pb_settings-icon'
-                                onClick = { async () => {
+                                onClick = {() => {
                                     new EditStateModal({
                                         stateSettings: stateItem.stateSettings,
-                                        onSuccess: async (modifiedState) => {
-                                            const newStates = plugin.settings.states.hidden.map((stateInArray) => {
-                                                // Cycle through all states in the settings and update the one that matches this stateItem's name
-                                                if(stateInArray.name === stateItem.stateSettings.name) {
-                                                    stateInArray.name = modifiedState.name;
-                                                    stateInArray.defaultViewMode = modifiedState.defaultViewMode;
-                                                    stateInArray.link = modifiedState.link;
-                                                }
-                                                return stateInArray;
-                                            })
-                                            await plugin.saveSettings();
-                                            setHiddenStates( convertToStateItems(newStates) );
-                                        }
+	                                      onSuccess: (modifiedState) => {
+	                                          void (async () => {
+	                                              const newStates = plugin.settings.states.hidden.map((stateInArray) => {
+	                                                  // Cycle through all states in the settings and update the one that matches this stateItem's name
+	                                                  if (stateInArray.name === stateItem.stateSettings.name) {
+	                                                      stateInArray.name = modifiedState.name;
+	                                                      stateInArray.defaultViewMode = modifiedState.defaultViewMode;
+	                                                      stateInArray.link = modifiedState.link;
+	                                                  }
+	                                                  return stateInArray;
+	                                              });
+
+	                                              await plugin.saveSettings();
+	                                              setHiddenStates(convertToStateItems(newStates));
+	                                          })();
+	                                      },
                                     }).open();
                                 }}
                             />
@@ -196,14 +210,16 @@ export const StateEditor = (props: StateEditorProps) => {
                 <div className="ddc_pb_states-button-group">
                     <button
                         className = "ddc_pb_add-button"
-                        onClick = { async () => {
+                        onClick = {() => {
                             new NewHiddenStateModal({
-                                onSuccess: async (newState) => {
-                                    const newStates = plugin.settings.states.hidden;
-                                    newStates.push(newState);
-                                    await plugin.saveSettings();
-                                    setHiddenStates( convertToStateItems(newStates) );
-                                }
+                                onSuccess: (newState) => {
+                                    void (async () => {
+                                        const newStates = plugin.settings.states.hidden;
+                                        newStates.push(newState);
+                                        await plugin.saveSettings();
+                                        setHiddenStates(convertToStateItems(newStates));
+                                    })();
+                                },
                             }).open();
                         }}
                     >

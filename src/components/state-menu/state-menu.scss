@@ -1,9 +1,10 @@
 
 
 .ddc_pb_state-menu {
-    height: 0;
+    height: var(--state-menu-height, 0);
     transition: height 0.3s ease-in-out;
-}   
+}
+
 
 .ddc_pb_state-menu-content {
     display: flex;

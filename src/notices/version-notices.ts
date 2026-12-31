@@ -18,34 +18,39 @@ export function showVersionNotice() {
     }
 }
 
+export function showRecentChanges() {
+    showLatestChanges();
+}
+
 //////////
+
 
 function showLatestChanges() {
     const {plugin} = getGlobals()
 
-    const noticeBody = createNoticeTemplate(1,3);
-    noticeBody.createEl('h1').setText(`Changes in Awesome Homepage v0.3.2`);
-    // noticeBody.createEl('p').setText(`Added:`);
-    const listEl = noticeBody.createEl('ul');
-    listEl.createEl('li').setText(`Added note priorities.`);
-    listEl.createEl('li').setText(`Added quick menu to sections.`);
-    listEl.createEl('li').setText(`Markdown is now stripped from preview text.`);
-    listEl.createEl('li').setText(`Fixed initial state not being applied.`);
-    listEl.createEl('li').setText(`Fixed errors in styling of notices.`);
-        
-    const link = noticeBody.createEl('a');
-    link.setAttribute('href', 'https://youtu.be/OehEyapjCO8')
-    link.setText(`View release video`);
+    const { noticeBody, scrollAreaEl, footerEl } = createNoticeTemplate(1,3);
+    scrollAreaEl.createEl('h1').setText(`Awesome Homepage v0.4`);
+    scrollAreaEl.createEl('p').setText(`Added:`);
+    let listEl = scrollAreaEl.createEl('ul');
+    listEl.createEl('li').setText(`File type visibility options.`);
+    listEl.createEl('li').setText(`File extension visibility option.`);
+    listEl.createEl('li').setText(`Fixed stateless sections ignoring quick menu settings.`);
+    listEl.createEl('li').setText(`Fixed files/folders moving to the vault root upon renaming.`);
 
-    noticeBody.createEl('h2').setText('Also...');
-    noticeBody.createEl('p').appendText('Virtualized list is coming!');
+    scrollAreaEl.createEl('p').setText(`Breaking changes:`);
+    listEl = scrollAreaEl.createEl('ul');
+    listEl.createEl('li').setText(`Default hotkeys have been removed to align with Obsidian recommendations. Set you preferred hotkeys in the Obsidian settings.`);
 
-    // Prevent clicking link from closing notice
-    link.onClickEvent( e => e.stopPropagation())
-        
+    scrollAreaEl.createEl('h2').setText('Also...');
+    scrollAreaEl.createEl('p').appendText('Virtualized list is coming!');
+
     const {
         tertiaryBtnEl
-    } = createNoticeCtaBar(noticeBody, {
+    } = createNoticeCtaBar(footerEl, {
+        footerLink: {
+            href: 'https://youtu.be/na0eSecbRUI',
+            label: 'View release video',
+        },
         tertiaryLabel: 'Dismiss',
     })
 
@@ -55,8 +60,9 @@ function showLatestChanges() {
         tertiaryBtnEl.addEventListener('click', () => {
             notice.hide();
             plugin.settings.onboardingNotices.lastVersionNoticeRead = plugin.manifest.version;
-            plugin.saveSettings();
+            void plugin.saveSettings();
         });
     }
-    
+
 }
+

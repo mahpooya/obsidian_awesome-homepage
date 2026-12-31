@@ -1,12 +1,12 @@
 // import { FOLDER_NAME } from "src/constants";
 // import ProjectCardsPlugin from "src/main";
 
-import { App, DataWriteOptions, FileManager, TAbstractFile, TFile, TFolder, Vault, normalizePath } from "obsidian";
+import { DataWriteOptions, TAbstractFile, TFile, TFolder, Vault } from "obsidian";
 import { folderPathSanitize, parseFilepath, sanitizeFileFolderName } from "./string-processes";
 import { setFileState } from "src/logic/frontmatter-processes";
 import { FOLDER_SETTINGS_FILENAME } from "src/constants";
 import { getGlobals } from "src/logic/stores";
-import { DEFAULT_FOLDER_SETTINGS, DEFAULT_SETTINGS, FolderSettings } from "src/types/types-map";
+import { DEFAULT_FOLDER_SETTINGS, FolderSettings } from "src/types/types-map";//DEFAULT_SETTINGS,
 import { getStateByName } from "src/logic/get-state-by-name";
 
 // //////////
@@ -69,6 +69,7 @@ export async function createProject(props: CreateProjectProps): Promise<TFile> {
 export async function createFolder(folderPath: string): Promise<TFolder> {
     const {plugin} = getGlobals();
     const safeFolderPath = folderPathSanitize(folderPath);
+    // noinspection UnnecessaryLocalVariableJS
     const folder = await plugin.app.vault.createFolder(safeFolderPath);
     return folder
 }
@@ -82,68 +83,85 @@ export async function renameAbstractFile(abstractFile: TAbstractFile, newName: s
         return await renameTFolder(abstractFile, safeFilename);
     }
     
-    console.log('Unknown AbstractFile Type:', abstractFile);
+    console.warn('Unknown AbstractFile Type:', abstractFile);
     return null;
 }
 
+
 export async function renameTFile(file: TFile, safeName: string): Promise<string|null> {
     const {folderpath} = parseFilepath(file.path);
+    let newPathAndName = safeName;
+
+    if(file.extension) {
+        newPathAndName = `${safeName}.${file.extension}`;
+    }
+
+    if (folderpath) {
+        newPathAndName = `${folderpath}/${newPathAndName}`;
+    }
 
     try {
-        if(file.extension) {
-            const newPathAndName = `${folderpath}/${safeName}.${file.extension}`;
-            file.vault.rename(file, newPathAndName);
-            return newPathAndName;
-        } else {
-            const newPathAndName = `${folderpath}/${safeName}`;
-            file.vault.rename(file, newPathAndName);
-            return newPathAndName;
-        }
+        await file.vault.rename(file, newPathAndName);
+        return newPathAndName;
     } catch(e) {
-        console.log(e)
+        console.error(e)
         return null;
     }
 }
 
 export async function renameTFolder(folder: TFolder, safeName: string): Promise<string|null> {
-    const newPathAndName = `${folder.path}/${folder.name}`;
+    const { folderpath } = parseFilepath(folder.path);
+    let newPathAndName = safeName;
+    if (folderpath) {
+        newPathAndName = `${folderpath}/${safeName}`;
+    }
+
     try {
-        folder.vault.rename(folder, `${safeName}`);
-        return safeName;
+        await folder.vault.rename(folder, newPathAndName);
+        return newPathAndName;
     } catch(e) {
-        console.log(e)
+        console.error(e)
+        return null;
+    }
+}
+/**
+ * Moves a file into the target folder. Returns the new path on success, null on failure.
+ */
+export async function moveFileToFolder(file: TFile, targetFolder: TFolder): Promise<string | null> {
+    const newPath = targetFolder.path ? `${targetFolder.path}/${file.name}` : file.name;
+    try {
+        await file.vault.rename(file, newPath);
+        return newPath;
+    } catch (e) {
+        console.error(e);
         return null;
     }
 }
 
-
-/**
- * Recursively create folders, if they don't exist.
- */
-async function createFolders(vault: Vault, path: string): Promise<TFolder> {
-    let normalizedPath = normalizePath(path);
-
-    // TODO: unclashFoldername instead of below
-    let folder = vault.getAbstractFileByPath(normalizedPath);
-    if (folder && folder instanceof TFolder) {
-        return folder;
-    }
-
-    // Create folder and check if it exists
-    await vault.createFolder(normalizedPath);
-    folder = vault.getAbstractFileByPath(normalizedPath);
-    if (!(folder instanceof TFolder)) {
-        throw new Error(`Failed to create folder at "${path}"`);
-    }
-
-    return folder;
-}
+// /**
+//  * Recursively create folders, if they don't exist.
+//  */
+// async function createFolders(vault: Vault, path: string): Promise<TFolder> {
+//     let normalizedPath = normalizePath(path);
+//
+//     // TODO: unclashFoldername instead of below
+//     let folder = vault.getAbstractFileByPath(normalizedPath);
+//     if (folder && folder instanceof TFolder) {
+//         return folder;
+//     }
+//
+//     // Create folder and check if it exists
+//     await vault.createFolder(normalizedPath);
+//     folder = vault.getAbstractFileByPath(normalizedPath);
+//     if (!(folder instanceof TFolder)) {
+//         throw new Error(`Failed to create folder at "${path}"`);
+//     }
+//
+//     return folder;
+// }
 
 async function createDefaultMarkdownFile(vault: Vault, folder: TFolder, title: string): Promise<TFile> {
-    let filename = sanitizeFileFolderName(title);
-    // filename = unclashFileName(filename);
-
-    let content = '';//getDefaultMdFileContent();
+    const filename = sanitizeFileFolderName(title);
 
     // @ts-ignore
     return await createNewMarkdownFile(vault, folder, filename);
@@ -153,56 +171,77 @@ async function createDefaultMarkdownFile(vault: Vault, folder: TFolder, title: s
  * Creates an empty markdown file and returns it. If the file exists already it creates a new one and appends a version number.
  * Don't include file extension unless it should appear in the note's title.
  */
-async function createNewMarkdownFile(vault: Vault, folder: TFolder, filename: string, writeOptions: DataWriteOptions, version: number = 1) : Promise<TFile | null> {
-    let pathAndVersionedBasename;
+async function createNewMarkdownFile(
+    vault: Vault,
+    folder: TFolder,
+    filename: string,
+    writeOptions?: DataWriteOptions,
+    version: number = 1
+): Promise<TFile | null> {
+    let pathAndVersionedBasename: string;
     let fileRef: TFile | null = null;
 
     try {
-    
-        if(version == 1) {
+        if (version === 1) {
             pathAndVersionedBasename = `${folder.path}/${filename}`;
         } else {
             pathAndVersionedBasename = `${folder.path}/${filename} (${version})`;
         }
-        
-        if( await vault.adapter.exists(`${pathAndVersionedBasename}.md`) ) {
-            // File already exists, try appending a number (or higher number)
-            fileRef = await createNewMarkdownFile(vault, folder, filename, writeOptions, version+1);
+
+        if (await vault.adapter.exists(`${pathAndVersionedBasename}.md`)) {
+            fileRef = await createNewMarkdownFile(
+                vault,
+                folder,
+                filename,
+                writeOptions,
+                version + 1
+            );
         } else {
-            // It doesn't yet exist, so create it
             fileRef = await vault.create(`${pathAndVersionedBasename}.md`, '', writeOptions);
         }
-
-    } catch(reason) {
-        console.log(reason)
+    } catch (reason) {
+        console.error(reason);
     }
-	
-	return fileRef;
+
+    return fileRef;
 }
 
 
-export async function getFolderSettings(vault: Vault, folder: TFolder) : Promise<FolderSettings> {
+export async function getFolderSettings(
+  vault: Vault,
+  folder: TFolder,
+): Promise<FolderSettings> {
     let settingsFile: TFile | null = null;
-    let folderSettings: FolderSettings = JSON.parse(JSON.stringify(DEFAULT_FOLDER_SETTINGS));
+    let folderSettings: FolderSettings = structuredClone(DEFAULT_FOLDER_SETTINGS);
     const filename = `${folder.path}/${FOLDER_SETTINGS_FILENAME}`;
 
     try {
         settingsFile = vault.getFileByPath(filename);
-    } catch (e) {}
+    } catch (_e) {
+        // File lookup failure is handled below.
+    }
 
-    if(settingsFile) {
+    if (settingsFile) {
         try {
-            folderSettings = {
-                ...folderSettings,
-                ...JSON.parse( await vault.read(settingsFile) )
-            };
-        } catch(e) {
-            console.log(`Error reading folder settings`, e);
-            console.log(`Creating empty settings`);
+            const parsedSettings: unknown = JSON.parse(await vault.read(settingsFile));
+
+            if (
+                typeof parsedSettings === 'object' &&
+                parsedSettings !== null &&
+                !Array.isArray(parsedSettings)
+            ) {
+                folderSettings = {
+                    ...folderSettings,
+                    ...parsedSettings,
+                };
+            }
+        } catch (e) {
+            console.error('Error reading folder settings', e);
+            console.debug('Creating empty settings');
         }
     }
-	
-	return folderSettings;
+
+    return folderSettings;
 }
 
 export async function saveFolderSettings(vault: Vault, folder: TFolder, settings: FolderSettings) {
@@ -211,20 +250,21 @@ export async function saveFolderSettings(vault: Vault, folder: TFolder, settings
 
     try {
         settingsFile = vault.getFileByPath(filename);
-    } catch (e) {}
+// eslint-disable-next-line no-empty -- File lookup failure is handled below
+    } catch (_e) {}
 
     if(settingsFile) {
         try {
             await vault.modify(settingsFile, JSON.stringify(settings, null, 2) );
         } catch(e) {
-            console.log(`Error writing to folder settings file`, e);
+            console.error(`Error writing to folder settings file`, e);
         }
 
     } else {
         try {
             await vault.create(filename, JSON.stringify(settings, null, 2));
         } catch(e) {
-            console.log(`Error creating folder settings file`, e);
+            console.error(`Error creating folder settings file`, e);
         }
     }
 }
@@ -234,14 +274,14 @@ export async function hideFolder(folder: TFolder): Promise<void> {
     const {plugin} = getGlobals();
     const folderSettings = await getFolderSettings(plugin.app.vault, folder);
     folderSettings.isHidden = true;
-    saveFolderSettings(plugin.app.vault, folder, folderSettings);
+    void saveFolderSettings(plugin.app.vault, folder, folderSettings);
 }
 
 export async function unhideFolder(folder: TFolder): Promise<void> {
     const {plugin} = getGlobals();
     const folderSettings = await getFolderSettings(plugin.app.vault, folder);
     delete folderSettings.isHidden;
-    saveFolderSettings(plugin.app.vault, folder, folderSettings);
+    void saveFolderSettings(plugin.app.vault, folder, folderSettings);
 }
 
 

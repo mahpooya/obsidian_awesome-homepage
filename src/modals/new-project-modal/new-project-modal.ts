@@ -1,7 +1,7 @@
-import { Keyboard } from "lucide-react";
-import { App, Modal, Notice, Setting, TFile, TFolder } from "obsidian";
+// import { Keyboard } from "lucide-react";
+import { Modal, Setting, TFile, TFolder } from "obsidian";
 import { getGlobals } from "src/logic/stores";
-import MyPlugin from "src/main";
+// import MyPlugin from "src/main";
 import { createProject } from "src/utils/file-manipulation";
 import { sanitizeFileFolderName } from "src/utils/string-processes";
 
@@ -47,17 +47,17 @@ export class NewProjectModal extends Modal {
             .setName('Project name')
             .addText((text) => {
                 text.setValue(this.name);
-                text.inputEl.addEventListener('blur', async (e) => {
+                text.inputEl.addEventListener('blur', (_e) => {
                     this.name = sanitizeFileFolderName(text.getValue());
 					if(this.name.trim() ==='') this.name = 'Unnamed';
 					text.setValue(this.name);
                 });
                 text.inputEl.addEventListener('keydown', (event) => {
-                    if ((event as KeyboardEvent).key === "Enter") {
+                    if ((event).key === "Enter") {
                         this.name = sanitizeFileFolderName(text.getValue());
 						if(this.name.trim() ==='') this.name = 'Unnamed';
 						text.setValue(this.name);
-                        this.initCreateProject();
+                        void this.initCreateProject();
                     }
                 });
             });
@@ -74,7 +74,7 @@ export class NewProjectModal extends Modal {
 			confirmBtn.setClass('awesome-homepage_button');
 			confirmBtn.setCta();
 			confirmBtn.setButtonText('Create project');
-			confirmBtn.onClick( () => this.initCreateProject() )
+			confirmBtn.onClick( () => { void this.initCreateProject(); } )
 		})
 
 	}

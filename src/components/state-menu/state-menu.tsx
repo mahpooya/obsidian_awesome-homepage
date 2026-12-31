@@ -2,7 +2,7 @@ import './state-menu.scss';
 import { CachedMetadata, MarkdownView, TFile } from 'obsidian';
 import * as React from "react";
 import classnames from 'classnames';
-import { getFileStateSettings, getFileStateName, setFileState } from 'src/logic/frontmatter-processes';
+import { getFileStateSettings, setFileState } from 'src/logic/frontmatter-processes';
 import { getGlobals, stateMenuAtom } from 'src/logic/stores';
 import { useAtomValue } from 'jotai';
 import { sanitizeInternalLinkName } from 'src/utils/string-processes';
@@ -49,19 +49,19 @@ export const StateMenu = (props: StateMenuProps) => {
     // On first run
     React.useEffect( () => {
 
-        function handleClickOutside(event: any) {
-            if (stateMenuRef.current && !stateMenuRef.current.contains(event.target)) {
+        function handleClickOutside(event: PointerEvent) {
+            if (stateMenuRef.current && !stateMenuRef.current.contains(event.target as Node)) {
                 setMenuIsActive(false);
             }
         }
         
-        document.addEventListener('pointerdown', handleClickOutside);
+        activeDocument.addEventListener('pointerdown', handleClickOutside);
         monitorWorkspaceResizes();
         listenForFileChanges();
 
         return () => {
             unmonitorWorkspaceResizes();
-            document.removeEventListener('pointerdown', handleClickOutside);
+            activeDocument.removeEventListener('pointerdown', handleClickOutside);
         };
     }, [])
     
@@ -116,7 +116,7 @@ export const StateMenu = (props: StateMenuProps) => {
                                     'ddc_pb_visible-state',
                                     thisStatesSettings.name === stateSettings?.name && 'is-set',
                                 ])}
-                                onClick = {() => setStateAndCloseMenu(thisStatesSettings)}    
+                                onClick = {() => {void setStateAndCloseMenu(thisStatesSettings)}}
                             >
                                 {sanitizeInternalLinkName(thisStatesSettings.name)}
                             </button>
@@ -131,7 +131,7 @@ export const StateMenu = (props: StateMenuProps) => {
                                     'ddc_pb_hidden-state',
                                     thisStatesSettings.name === stateSettings?.name && 'is-set',
                                 ])}
-                                onClick = {() => setStateAndCloseMenu(thisStatesSettings)}    
+                                onClick = {() => {void setStateAndCloseMenu(thisStatesSettings)}}
                             >
                                 {sanitizeInternalLinkName(thisStatesSettings.name)}
                             </button>
@@ -159,11 +159,12 @@ export const StateMenu = (props: StateMenuProps) => {
             setStateSettings(newStateSettings);
         }));
 
-        let fileChangeTimeout: NodeJS.Timeout | null = null;
+        let fileChangeTimeout: number | null = null;//was NodeJS.Timeout
+        // noinspection JSUnusedLocalSymbols
         plugin.registerEvent(plugin.app.metadataCache.on('changed', (modifiedFile: TFile, data: string, cache: CachedMetadata) => {
             if(modifiedFile.path !== curFileRef.current.path) return;
-            if(fileChangeTimeout) clearTimeout(fileChangeTimeout);
-            fileChangeTimeout = setTimeout(() => {
+            if(fileChangeTimeout) window.clearTimeout(fileChangeTimeout);
+            fileChangeTimeout = window.setTimeout(() => {
                 showHighlightRef.current = true;
                 setStateSettings(getFileStateSettings(curFileRef.current));
             }, 100);
@@ -198,20 +199,22 @@ export const StateMenu = (props: StateMenuProps) => {
         if(!stateMenuContentRef.current) return;
         if(!stateMenuRef.current) return;
         const contentHeight = stateMenuContentRef.current.getBoundingClientRect().height;
-        stateMenuRef.current.style.height = `${contentHeight}px`;
+        // stateMenuRef.current.style.height = `${contentHeight}px`;
+        stateMenuRef.current.style.setProperty("--awesome-homepage-state-menu-height", `${contentHeight}px`);
     }
     function setHiddenHeight() {
         if(!stateMenuRef.current) return;
-        stateMenuRef.current.style.height = '0';
+        // stateMenuRef.current.style.height = '0';
+				stateMenuRef.current.style.setProperty("--awesome-homepage-state-menu-height", "0")
     }
 
     function monitorWorkspaceResizes() {
         const surroundingWorkspaceSplit = stateMenuRef.current?.closest('.workspace-split');
 
-        let resizeTimeout: NodeJS.Timeout | null = null;
+        let resizeTimeout: number | null = null;//was NodeJS.Timeout
         resizeObserverRef.current = new ResizeObserver(() => {
-            if(resizeTimeout) clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(() => {
+            if(resizeTimeout) window.clearTimeout(resizeTimeout);
+            resizeTimeout = window.setTimeout(() => {
                 setHeight();
             }, 50);
         });

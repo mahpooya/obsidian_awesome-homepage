@@ -1,8 +1,8 @@
-import { Keyboard } from "lucide-react";
-import { App, Modal, Notice, Setting, TextComponent, TFile, TFolder, ToggleComponent } from "obsidian";
+// import { Keyboard } from "lucide-react";
+import { Modal, Setting, TextComponent, ToggleComponent } from "obsidian";
 import { getGlobals } from "src/logic/stores";
 import { DEFAULT_STATE_SETTINGS, StateSettings, StateViewMode } from "src/types/types-map";
-import { createProject } from "src/utils/file-manipulation";
+// import { createProject } from "src/utils/file-manipulation";
 import { sanitizeInternalLinkName } from "src/utils/string-processes";
 
 /////////
@@ -13,16 +13,16 @@ interface StateSettingsModalBaseProps {
 	introText?: string,
 	actionButtonLabel?: string,
 	stateSettings?: StateSettings,
-	onSuccess: (newState: StateSettings) => {},
-	onReject?: (reason: string) => {},
+	onSuccess: (newState: StateSettings) => void,
+	onReject?: (reason: string) => void,
 }
 
 export class StateSettingsModalBase extends Modal {
 	title: string = 'State settings';
 	introText: string;
 	actionButtonLabel: string = 'Save state';
-	onSuccess: (newState: StateSettings) => {};
-	onReject: ((reason: string) => {}) | undefined;
+	onSuccess: (newState: StateSettings) => void;
+	onReject: ((reason: string) => void) | undefined;
 	////
     resolveModal: (state: StateSettings) => void;
 	rejectModal: (reason: string) => void;
@@ -39,7 +39,7 @@ export class StateSettingsModalBase extends Modal {
 		if(props.title) this.title = props.title;
 		if(props.introText) this.introText = props.introText;
 		if(props.actionButtonLabel) this.actionButtonLabel = props.actionButtonLabel;
-		if(props.stateSettings) this.stateSettings = JSON.parse(JSON.stringify(props.stateSettings));
+		if(props.stateSettings) this.stateSettings = structuredClone(props.stateSettings);
 		this.onSuccess = props.onSuccess;
 		this.onReject = props.onReject;
 	}
@@ -69,11 +69,11 @@ export class StateSettingsModalBase extends Modal {
             .addText((text) => {
 				this.nameInputEl = text;
                 text.setValue(this.stateSettings.name);
-                text.inputEl.addEventListener('blur', async (e) => {
+                text.inputEl.addEventListener('blur', (_e) => {
 					this.sanitizeStateNameAndLink(text.getValue());
                 });
                 text.inputEl.addEventListener('keydown', (event) => {
-                    if ((event as KeyboardEvent).key === "Enter") {
+                    if ((event).key === "Enter") {
                         this.sanitizeStateNameAndLink(text.getValue());
                     }
                 });
@@ -87,7 +87,7 @@ export class StateSettingsModalBase extends Modal {
 					dropdown.addOption(viewModeStr, viewModeStr);
 				});
 				dropdown.setValue(this.stateSettings.defaultViewMode.toString());
-				dropdown.selectEl.addEventListener('change', (event) => {
+				dropdown.selectEl.addEventListener('change', (_event) => {
                     this.stateSettings.defaultViewMode = dropdown.getValue() as StateViewMode;
                 });
 			})

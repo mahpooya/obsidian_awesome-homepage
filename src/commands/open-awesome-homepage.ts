@@ -1,6 +1,6 @@
-import { ICON_AWESOME_HOMEPAGE, ICON_PLUGIN } from "src/constants";
+import { ICON_AWESOME_HOMEPAGE } from "src/constants";
 import { getGlobals } from "src/logic/stores";
-import { newAwesomeHomepageLeaf, replaceMostRecentLeaf } from "src/views/card-browser-view/card-browser-view";
+import { newAwesomeHomepageLeaf } from "src/views/card-browser-view/card-browser-view";
 
 ////////
 ////////
@@ -12,7 +12,7 @@ export async function registerOpenAwesomeHomepageCommand() {
 		id: 'open-awesome-homepage',
 		name: 'Open',
         icon: ICON_AWESOME_HOMEPAGE,
-        callback: () => newAwesomeHomepageLeaf()
+        callback: () => {void newAwesomeHomepageLeaf()}
 	});
 }
 
@@ -31,6 +31,6 @@ export async function registerOpenAwesomeHomepageRibbonIcon() {
     // 'book-text'
     // 'wallet-cards'
     plugin.addRibbonIcon(ICON_AWESOME_HOMEPAGE, 'Open Awesome Homepage', () => {
-        newAwesomeHomepageLeaf()
+        void newAwesomeHomepageLeaf()
     });
 }
