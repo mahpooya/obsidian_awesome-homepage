@@ -1,4 +1,4 @@
-.ddc_ink_support-btn-set {
+.ddc_pb_support-btn-set {
     
     .setting-item {
         border-top: none !important;
@@ -13,7 +13,7 @@
         }
     }
 
-    .ddc_ink_tertiary-button {
+    .ddc_pb_tertiary-button {
         color: var(--text-subtle);
         background: none;
         box-shadow: none;
@@ -22,13 +22,13 @@
             color: var(--text-normal);
         }
     }
-    .ddc_ink_secondary-button {
+    .ddc_pb_secondary-button {
         color: var(--text-normal);
         svg path {
             fill: var(--text-normal);
         }
     }
-    .ddc_ink_primary-button {
+    .ddc_pb_primary-button {
         color: var(--text-on-accent);
         svg path {
             fill: var(--text-on-accent);

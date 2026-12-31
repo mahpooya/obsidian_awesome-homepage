@@ -423,10 +423,10 @@ function insertNoteSettings(containerEl: HTMLElement, refresh: () => void) {
 // function insertPrereleaseWarning(containerEl: HTMLElement) {
 // 	const sectionEl = containerEl.createDiv('ddc_pb_settings-section ddc_pb_prerelease-warning-section');
 // 	const accordion = sectionEl.createEl('details', {cls: 'ddc_pb_settings-section-warning'});
-// 	accordion.createEl('summary', { text: `This plugin is in an Alpha state (Expand for details)` });
-// 	accordion.createEl('p', { text: `What does Alpha mean? Development of products like this plugin often involve moving through multiple different stages (e.g. Alpha, Beta, then Standard Release).` });
-// 	accordion.createEl('p', { text: `Alpha, the current stage, means that this plugin is in early development and may undergo large changes that break or change previous functionality.` });
-// 	accordion.createEl('p', { text: `While in Alpha, please exercise caution while using the plugin, however, note that I (The developer of this plugin) am proceeding with caution to help ensure any files created in this version will be compatible or converted to work with future versions (My own vaults depend on it as well).` });
+// 	accordion.createEl('summary', { text: `This plugin is in beta (Expand for details)` });
+// 	accordion.createEl('p', { text: `What does beta mean? Development of products like this plugin often involve moving through multiple different stages (e.g. Alpha, Beta, then Standard Release).` });
+// 	accordion.createEl('p', { text: `Beta, the current stage, means that this plugin is in early development and may undergo some changes that break or change previous functionality.` });
+// 	accordion.createEl('p', { text: `While in beta, please exercise caution while using the plugin, however, note that I (The developer of this plugin) am proceeding with caution to help ensure any files created in this version will be compatible or converted to work with future versions (My own vaults depend on it as well).` });
 // }
 //
 // function insertGenericWarning(containerEl: HTMLElement, text: string) {
