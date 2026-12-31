@@ -3,6 +3,13 @@ import { DEFAULT_PLUGIN_SETTINGS_PRE_0_0_5 } from '../plugin-settings_0_0_4';//,
 import { migrate_0_0_4_to_0_0_5 } from '../plugin-settings-migrations';
 import { DEFAULT_PLUGIN_SETTINGS_0_0_5 } from "../plugin-settings_0_0_5";
 
+import { deserialize, serialize } from "node:v8";
+
+if (typeof globalThis.structuredClone !== "function") {
+    globalThis.structuredClone = <T>(value: T): T =>
+        deserialize(serialize(value)) as T;
+}
+
 ///////////
 ///////////
 

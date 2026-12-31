@@ -10,10 +10,17 @@ describe("processFrontMatterPreserveTimestamp", () => {
 
     jest.isolateModules(() => {
       const origMtime = 1000000;
-      const mockFile = {
-        path: "Project A/note-1.md",
-        stat: { mtime: origMtime },
-      };
+
+	    const { TFile } = require("obsidian") as typeof import("obsidian");
+
+	    const mockFile = Object.assign(Object.create(TFile.prototype), {
+	        path: "Project A/note-1.md",
+	        stat: { mtime: origMtime },
+	    });
+      // const mockFile = {
+      //   path: "Project A/note-1.md",
+      //   stat: { mtime: origMtime },
+      // };
 
       const modifyCalls: Array<{ content: string; options?: { mtime: number } }> = [];
       // noinspection JSMismatchedCollectionQueryUpdate

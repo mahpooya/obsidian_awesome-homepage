@@ -53,54 +53,57 @@ if you want to view the source, please visit the github repository of this plugi
 
 const prod = (process.argv[2] === 'production');
 
-esbuild.build({
-	banner: {
-		js: banner,
-	},
-	entryPoints: ['./src/main.ts'],
-	bundle: true,
-	external: [
-		'obsidian',
-		'electron',
-		'@codemirror/autocomplete',
-		'@codemirror/collab',
-		'@codemirror/commands',
-		'@codemirror/language',
-		'@codemirror/lint',
-		'@codemirror/search',
-		'@codemirror/state',
-		'@codemirror/view',
-		'@lezer/common',
-		'@lezer/highlight',
-		'@lezer/lr',
-		...builtins],
-	format: 'cjs',
-	watch: !prod,
-	target: 'es2021',
-	logLevel: "info",
-	sourcemap: prod ? false : 'inline',
-	treeShaking: true,
-	outdir: './dist',
-	plugins: [
-		sassPlugin({
-			filter:	/.(s[ac]ss|css)$/,
-		}),
-		copy({
-		  resolveFrom: 'cwd',	// Returns name of current working directory
-			assets: {
-				from: ['./src/static/**/*'],
-				to: ['./dist'],
-			},
-		}),
-		
-		// Enables manifest.json to live in root as that's the Obsidian expects in a repository, and this copies it to dist on build
-		copyManifestPlugin(),
+const buildOptions = {
+  banner: {
+    js: banner,
+  },
+  entryPoints: ['./src/main.ts'],
+  bundle: true,
+  external: [
+    'obsidian',
+    'electron',
+    '@codemirror/autocomplete',
+    '@codemirror/collab',
+    '@codemirror/commands',
+    '@codemirror/language',
+    '@codemirror/lint',
+    '@codemirror/search',
+    '@codemirror/state',
+    '@codemirror/view',
+    '@lezer/common',
+    '@lezer/highlight',
+    '@lezer/lr',
+    ...builtins,
+  ],
+  format: 'cjs',
+  target: 'es2021',
+  logLevel: 'info',
+  sourcemap: prod ? false : 'inline',
+  treeShaking: true,
+  outdir: './dist',
+  plugins: [
+    sassPlugin({
+      filter: /\.(s[ac]ss|css)$/,
+    }),
+    copy({
+      resolveFrom: 'cwd',
+      assets: {
+        from: ['./src/static/**/*'],
+        to: ['./dist'],
+      },
+    }),
+    copyManifestPlugin(),
+    renamePlugin(),
+  ],
+};
 
-		
-		// Renames main.css to styles.css as that's what obsidian expects
-		renamePlugin(),
+async function runBuild() {
+  if (prod) {
+    await esbuild.build(buildOptions);
+  } else {
+    const context = await esbuild.context(buildOptions);
+    await context.watch();
+  }
+}
 
-	],
-}).catch(() => process.exit(1));
-
-
+runBuild().catch(() => process.exit(1));
