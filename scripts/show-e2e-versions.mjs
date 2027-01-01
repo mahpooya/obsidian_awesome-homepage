@@ -6,17 +6,21 @@
  */
 import { parseObsidianVersions, obsidianBetaAvailable } from "wdio-obsidian-service";
 import path from "path";
+import { env } from "process";
 
 const cacheDir = path.resolve(".obsidian-cache");
-let defaultVersions = "latest/latest";
+let defaultVersions = "earliest/earliest latest/latest";
 if (await obsidianBetaAvailable({ cacheDir })) {
   defaultVersions += " latest-beta/latest";
 }
-const versions = await parseObsidianVersions(
-  process.env.OBSIDIAN_VERSIONS ?? defaultVersions,
-  { cacheDir }
-);
+const desktopVersions = await parseObsidianVersions(env.OBSIDIAN_VERSIONS ?? defaultVersions, { cacheDir });
+// const mobileVersions = await parseObsidianVersions(env.OBSIDIAN_MOBILE_VERSIONS ?? env.OBSIDIAN_VERSIONS ?? defaultVersions, { cacheDir });
+
 console.log(
-  "E2E will test Obsidian versions:",
-  versions.map(([appVersion, installerVersion]) => `${appVersion}/${installerVersion}`).join(", ")
+  "E2E will test Obsidian desktop versions:",
+	desktopVersions.map(([appVersion, installerVersion]) => `${appVersion}/${installerVersion}`).join(", ")
 );
+// console.log(
+//   "E2E will test Obsidian mobile versions:",
+// 	mobileVersions.map(([appVersion, installerVersion]) => `${appVersion}/${installerVersion}`).join(", ")
+// );

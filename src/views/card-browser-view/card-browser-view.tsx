@@ -4,7 +4,7 @@ import { Root, createRoot } from "react-dom/client";
 import CardBrowser, { CardBrowserHandlers } from "src/components/card-browser/card-browser";
 // import { createContext } from 'react';
 import { isEmpty } from "src/utils/misc";
-import { ICON_PLUGIN } from "src/constants";
+import { ICON_PLUGIN } from "#constants";
 import { Provider as JotaiProvider } from 'jotai';
 import { globalStore, getGlobals } from "src/logic/stores";
 import { CARD_BROWSER_VIEW_TYPE } from './card-browser-view-constants';

@@ -72,6 +72,7 @@ export class NewFolderModal extends Modal {
 
 		new Setting(contentEl).addButton(cancelBtn => {
 			cancelBtn.setClass('awesome-homepage_button');
+			cancelBtn.setClass('mod-cancel');
 			cancelBtn.setButtonText('Cancel');
 			cancelBtn.onClick( () => {
                 this.rejectModal('cancelled');

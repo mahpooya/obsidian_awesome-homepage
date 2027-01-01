@@ -1,4 +1,4 @@
-import { ICON_AWESOME_HOMEPAGE } from "src/constants";
+import { ICON_AWESOME_HOMEPAGE } from "#constants";
 import { getGlobals } from "src/logic/stores";
 import { newAwesomeHomepageLeaf } from "src/views/card-browser-view/card-browser-view";
 

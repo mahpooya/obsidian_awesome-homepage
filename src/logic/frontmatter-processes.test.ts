@@ -1,4 +1,5 @@
 import { describe, expect, test, jest } from "@jest/globals";
+import { TFile } from "obsidian";
 
 /**
  * Unit tests for frontmatter-processes (0.3.1: timestamp preservation when changing state/priority).
@@ -13,11 +14,13 @@ describe("processFrontMatterPreserveTimestamp", () => {
 
 	    const { TFile } = require("obsidian") as typeof import("obsidian");
 
-	    const mockFile = Object.assign(Object.create(TFile.prototype), {
-	        path: "Project A/note-1.md",
-	        stat: { mtime: origMtime },
-	    });
-      // const mockFile = {
+	    const mockFile = Object.assign(
+	        Object.create(TFile.prototype) as TFile,
+	        {
+	            path: "Project A/note-1.md",
+	            stat: { mtime: origMtime },
+	        },
+	    );      // const mockFile = {
       //   path: "Project A/note-1.md",
       //   stat: { mtime: origMtime },
       // };

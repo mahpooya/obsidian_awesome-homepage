@@ -1,66 +1,60 @@
-import { browser, expect } from "@wdio/globals";
-import { obsidianPage } from "wdio-obsidian-service";
-import { dismissBlockingPopups } from "./helpers/dismiss-popups";
+import { browser, expect } from '@wdio/globals';
+import { describe, it } from 'mocha';
+import { dismissBlockingPopups } from './helpers/dismiss-popups';
+import { openCardBrowserFrom, openCardBrowserAndEnterFolderByName } from './helpers/open-card-browser';
 
-describe("Awesome Homepage Commands", function () {
-  before(async function () {
-    await dismissBlockingPopups();
-  });
+import { AH_FOLDER_SECTION_SELECTOR, AH_FOLDER_BUTTON_SELECTOR, AH_NOTE_CARDS_SELECTOR } from "./helpers/selectors";
 
-  it("plugin is loaded", async function () {
-    const loaded = await browser.executeObsidian(({ app }) => {
-      return !!app.plugins.plugins["awesome-homepage"];
-    });
-    expect(loaded).toBe(true);
-  });
 
-  it("command opens card browser view", async function () {
-    await obsidianPage.openFile("Project A/note-1.md");
-    await browser.executeObsidianCommand("awesome-homepage:open-awesome-homepage");
+// const standardNoteFilePath = 'Archive/old-ideas.md';
 
-    const browserView = await $(".ddc_pb_browser");
-    await browserView.waitForExist({ timeout: 10000 });
-    await expect(browserView).toExist();
-  });
+// noinspection JSUnusedLocalSymbols
+async function resetStandardNoteStateToIdea(): Promise<void> {
+	await browser.executeObsidian(async ({ app }) => {
+		const file = app.vault.getAbstractFileByPath('Archive/old-ideas.md');
+		if (!file || !('path' in file)) return;
 
-  it("card browser displays folder sections at root", async function () {
-    await obsidianPage.openFile("Project A/note-1.md");
-    await browser.executeObsidianCommand("awesome-homepage:open-awesome-homepage");
+		await app.fileManager.processFrontMatter(file as any, (frontmatter: Record<string, string | undefined>) => {
+			frontmatter.state = 'Idea';
+		});
+	});
+}
 
-    const browserView = await $(".ddc_pb_browser");
-    await browserView.waitForExist({ timeout: 10000 });
+describe('Awesome Homepage Commands', function () {
+	before(async function () {
+		await dismissBlockingPopups();
+	});
 
-    const folderSection = await $(".ddc_pb_folder-section");
-    await folderSection.waitForExist({ timeout: 10000 });
-    await expect(folderSection).toExist();
+	it('plugin is loaded', async function () {
+		const loaded = await browser.executeObsidian(({ app }) => {
+			const appWithPluginManager = app as typeof app & {
+				plugins: {
+					plugins: Record<string, unknown>;
+				};
+			};
+			return !!appWithPluginManager.plugins.plugins['awesome-homepage'];
+		});
+		expect(loaded).toBe(true);
+	});
 
-    const folderButtons = await $$(".ddc_pb_folder-button");
-    expect(folderButtons.length).toBeGreaterThanOrEqual(2);
-  });
+	it('command opens card browser view', async function () {
+		const browserView = await openCardBrowserFrom('Project A/note-1.md');
+		await expect(browserView).toExist();
+	});
 
-  it("card browser shows notes in state sections when navigating into folder", async function () {
-    await obsidianPage.openFile("Project A/note-1.md");
-    await browser.executeObsidianCommand("awesome-homepage:open-awesome-homepage");
+	it('card browser displays folder sections at root', async function () {
+		const browserView = await openCardBrowserFrom('Project A/note-1.md');
+		const folderSection = await browserView.$(AH_FOLDER_SECTION_SELECTOR);
+		await expect(folderSection).toExist();
+		const folderButtons = await browserView.$$(AH_FOLDER_BUTTON_SELECTOR);
+		expect(folderButtons.length).toBeGreaterThanOrEqual(2);
+	});
 
-    const browserView = await $(".ddc_pb_browser");
-    await browserView.waitForExist({ timeout: 10000 });
-    await browser.pause(400); // Allow transition-on animation (0.3s) to complete
-
-    const folderButtons = await $$(".ddc_pb_folder-button");
-    await folderButtons[0].waitForExist({ timeout: 5000 });
-    // Use JavaScript click to bypass WebDriver interactability checks
-    // (Obsidian/Electron context can trigger "element not interactable" with native click)
-    await browser.execute(() => {
-      const buttons = document.querySelectorAll(".ddc_pb_folder-button");
-      const firstButton = buttons[0];
-      if (firstButton instanceof HTMLElement) firstButton.click();
-    });
-
-    const stateSection = await $(".ddc_pb_state-section");
-    await stateSection.waitForExist({ timeout: 10000 });
-    await expect(stateSection).toExist();
-
-    const noteCards = await $$(".ddc_pb_note-card-base");
-    expect(noteCards.length).toBeGreaterThanOrEqual(1);
-  });
+	it('card browser shows notes in state sections when navigating into folder', async function () {
+		// const browserView = await openCardBrowserAndEnterFolder('Project A/note-1.md', 1);
+		const browserView = await openCardBrowserAndEnterFolderByName('Project A/note-1.md', "Project A");
+		const noteCards = await browserView.$$(AH_NOTE_CARDS_SELECTOR);
+		expect(noteCards.length).toBeGreaterThanOrEqual(1);
+	});
 });
+

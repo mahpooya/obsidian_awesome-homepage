@@ -1,4 +1,4 @@
-import { LOCAL_STORAGE_PREFIX } from "src/constants";
+import { LOCAL_STORAGE_PREFIX } from "#constants";
 import { atom, createStore, getDefaultStore } from 'jotai'
 import { atomWithStorage } from 'jotai/utils'
 import AwesomeHomepagePlugin from "src/main";

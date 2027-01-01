@@ -1,4 +1,4 @@
-import { PLUGIN_KEY } from "src/constants";
+import { PLUGIN_KEY } from "#constants";
 import { getGlobals } from "src/logic/stores";
 
 /////////

@@ -1,10 +1,10 @@
-// import { FOLDER_NAME } from "src/constants";
+// import { FOLDER_NAME } from "#constants";
 // import ProjectCardsPlugin from "src/main";
 
 import { DataWriteOptions, TAbstractFile, TFile, TFolder, Vault } from "obsidian";
 import { folderPathSanitize, parseFilepath, sanitizeFileFolderName } from "./string-processes";
 import { setFileState } from "src/logic/frontmatter-processes";
-import { FOLDER_SETTINGS_FILENAME } from "src/constants";
+import { FOLDER_SETTINGS_FILENAME } from "#constants";
 import { getGlobals } from "src/logic/stores";
 import { DEFAULT_FOLDER_SETTINGS, FolderSettings } from "src/types/types-map";//DEFAULT_SETTINGS,
 import { getStateByName } from "src/logic/get-state-by-name";

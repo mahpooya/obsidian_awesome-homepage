@@ -1,4 +1,4 @@
-import { ICON_STATE_MENU } from "src/constants";
+import { ICON_STATE_MENU } from "#constants";
 import { getGlobals } from "src/logic/stores";
 import { toggleStateMenu } from "src/logic/toggle-state-menu";
 

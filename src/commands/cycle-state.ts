@@ -1,5 +1,5 @@
 import { Editor } from "obsidian";
-import { ICON_STEP_STATE_BACKWARD, ICON_STEP_STATE_FORWARD } from "src/constants";
+import { ICON_STEP_STATE_BACKWARD, ICON_STEP_STATE_FORWARD } from "#constants";
 import { setFileState } from "src/logic/frontmatter-processes";
 import { offsetState } from "src/logic/offset-state";
 import { getGlobals } from "src/logic/stores";

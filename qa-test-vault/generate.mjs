@@ -141,10 +141,11 @@ const FIXTURE_GIF_1X1 =
 
 async function main() {
   await ensureDir(join(VAULT_ROOT, ".obsidian/plugins/awesome-homepage"));
+	//keep these folders sorted, so we can know they index in a real e2e test
+	await ensureDir(join(VAULT_ROOT, "File Types Test"));
   await ensureDir(join(VAULT_ROOT, "Project A"));
   await ensureDir(join(VAULT_ROOT, "Project B"));
 
-	await ensureDir(join(VAULT_ROOT, "File Types Test"));
 
   await write(".obsidian/app.json", JSON.stringify({ safeMode: false }));
   await write(
@@ -189,6 +190,52 @@ Sample note for E2E tests.
     "Project A/reference-data.json",
     JSON.stringify({ description: "Sample JSON for card display testing", items: [] })
   );
+
+  // Project B (project with pages)
+  await write(
+    "Project B/note-1.md",
+    `---
+state: Drafting
+---
+
+# Note 1 (Project B)
+
+Sample note for E2E tests.
+`
+  );
+  await write(
+    "Project B/note-2.md",
+    `---
+state: Idea
+---
+
+# Note 2 (Project B)
+
+Second page in Project B.
+`
+  );
+  await write(
+    "Project B/note-3.md",
+    `---
+state: Shortlisted
+---
+
+# Note 3 (Project B)
+
+Third page in Project B.
+`
+  );
+  await write(
+    "Project B/note-4.md",
+    `---
+state: Archived
+---
+
+# Note 4 (Project B)
+
+Fourth page in Project B.
+`
+  );
   await write(
     "Project B/notes-export.txt",
     "Exported notes data for manual QA.\n"
@@ -212,6 +259,12 @@ Sample note for E2E tests.
 	    })
 	  );
 	  await write("File Types Test/sample.base", "views: []\n");
+  await write(
+    "File Types Test/sample.pbs",
+    JSON.stringify({ _description: "Sample PBS for visibility test", isProject: false }, null, 2)
+  );
+	  await write("File Types Test/sample.mjs", "#!/usr/bin/env node\nexport default {};\n");
+	  await write("File Types Test/sample.txt", "Sample text file for file type visibility testing.\n");
 	  await write(
 	    "File Types Test/plugin-config.json",
 	    JSON.stringify({ enabled: true, version: "1.0" })
@@ -224,12 +277,16 @@ Sample note for E2E tests.
 	  );
 	  await write("File Types Test/readme.md", "# File Types Test\n\nFolder for testing file type visibility.\n");
 
-	  // Project A — add media files for project context testing
+	  // Project A — add media files and config formats for project context testing
 	  await writeBinary("Project A/sample.png", FIXTURE_PNG_1X1);
 	  await writeBinary("Project A/sample.pdf", FIXTURE_PDF_MINIMAL);
 	  await writeBinary("Project A/sample.mp3", FIXTURE_MP3_SILENT);
 	  await writeBinary("Project A/sample.wav", FIXTURE_WAV_MINIMAL);
 	  await write("Project A/sample.base", "views: []\n");
+  await write(
+    "Project A/sample.pbs",
+    JSON.stringify({ _description: "Sample PBS for visibility test", isProject: false }, null, 2)
+  );
 	await write("Project A/sample.mjs", "export default {};\n");
 	await write("Project A/sample.txt", "Sample text file for file type visibility testing.\n");
 	await write("Project A/sample.json", JSON.stringify({ test: true }));

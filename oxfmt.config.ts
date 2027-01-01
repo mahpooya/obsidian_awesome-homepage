@@ -55,80 +55,6 @@ export const baseConfig: OxfmtConfig = {
 	// 			elementNamePattern: ['react', 'react/**', 'react-native/**'],
 	// 		},
 	//
-	// 		// next
-	// 		{
-	// 			groupName: 'next',
-	// 			elementNamePattern: ['next', 'next/**'],
-	// 		},
-	//
-	// 		// expo
-	// 		{
-	// 			groupName: 'expo',
-	// 			elementNamePattern: ['expo', 'expo/**'],
-	// 		},
-	//
-	// 		// moon packages
-	// 		{
-	// 			groupName: 'moon-api',
-	// 			elementNamePattern: ['@moon/api/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-auth',
-	// 			elementNamePattern: ['@moon/auth/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-db',
-	// 			elementNamePattern: ['@moon/db/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-i18n',
-	// 			elementNamePattern: ['@moon/i18n/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-mock',
-	// 			elementNamePattern: ['@moon/mock/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-ui',
-	// 			elementNamePattern: ['@moon/ui/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-validators',
-	// 			elementNamePattern: ['@moon/validators/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-tsconfig',
-	// 			elementNamePattern: ['@moon/tsconfig/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-oxlint',
-	// 			elementNamePattern: ['@moon/oxlint-config/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-eslint',
-	// 			elementNamePattern: ['@moon/eslint-config/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-oxfmt',
-	// 			elementNamePattern: ['@moon/oxfmt-config/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-prettier',
-	// 			elementNamePattern: ['@moon/prettier-config/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-tailwind',
-	// 			elementNamePattern: ['@moon/tailwind-config/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon-github',
-	// 			elementNamePattern: ['@moon/github/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'moon',
-	// 			elementNamePattern: ['@moon/**'],
-	// 		},
-	//
 	// 		// aliases
 	// 		{
 	// 			groupName: 'tilde',
@@ -137,32 +63,16 @@ export const baseConfig: OxfmtConfig = {
 	//
 	// 		// internal #
 	// 		{
-	// 			groupName: 'core-types',
-	// 			elementNamePattern: ['#core-types/**'],
-	// 		},
-	// 		{
 	// 			groupName: 'package-types',
 	// 			elementNamePattern: ['#types/**'],
 	// 		},
 	// 		{
-	// 			groupName: 'core-env',
-	// 			elementNamePattern: ['#core/env'],
-	// 		},
-	// 		{
-	// 			groupName: 'core',
-	// 			elementNamePattern: ['#core/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'corex',
-	// 			elementNamePattern: ['#corex/**'],
-	// 		},
-	// 		{
 	// 			groupName: 'constants',
-	// 			elementNamePattern: ['#constants/**'],
+	// 			elementNamePattern: ['#constants'],
 	// 		},
 	// 		{
-	// 			groupName: 'components-ui',
-	// 			elementNamePattern: ['#components/ui/**'],
+	// 			groupName: 'components-dom',
+	// 			elementNamePattern: ['#components-dom/**'],
 	// 		},
 	// 		{
 	// 			groupName: 'components',
@@ -173,10 +83,6 @@ export const baseConfig: OxfmtConfig = {
 	// 			elementNamePattern: ['#db/env'],
 	// 		},
 	// 		{
-	// 			groupName: 'auth-env',
-	// 			elementNamePattern: ['#auth/env'],
-	// 		},
-	// 		{
 	// 			groupName: 'ui-env',
 	// 			elementNamePattern: ['#ui/env'],
 	// 		},
@@ -185,28 +91,8 @@ export const baseConfig: OxfmtConfig = {
 	// 			elementNamePattern: ['#validators/env'],
 	// 		},
 	// 		{
-	// 			groupName: 'hooks',
-	// 			elementNamePattern: ['#hooks/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'hooksx',
-	// 			elementNamePattern: ['#hooksx/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'lib-utils',
-	// 			elementNamePattern: ['#lib/utils/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'lib',
-	// 			elementNamePattern: ['#lib/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'auth',
-	// 			elementNamePattern: ['#auth/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'trpc',
-	// 			elementNamePattern: ['#trpc/**'],
+	// 			groupName: 'utils',
+	// 			elementNamePattern: ['#utils/**'],
 	// 		},
 	// 		{
 	// 			groupName: 'query',
@@ -219,28 +105,8 @@ export const baseConfig: OxfmtConfig = {
 	//
 	// 		// layouts
 	// 		{
-	// 			groupName: 'layouts',
-	// 			elementNamePattern: ['#layouts/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'templates',
-	// 			elementNamePattern: ['#templates/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'pages',
-	// 			elementNamePattern: ['#pages/**'],
-	// 		},
-	// 		{
 	// 			groupName: 'uikit',
 	// 			elementNamePattern: ['#uikit/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'spacekit',
-	// 			elementNamePattern: ['#spacekit/**'],
-	// 		},
-	// 		{
-	// 			groupName: 'styles',
-	// 			elementNamePattern: ['#styles/**'],
 	// 		},
 	// 		{
 	// 			groupName: 'internal-hash',
@@ -272,27 +138,9 @@ export const baseConfig: OxfmtConfig = {
 	// 		{ newlinesBetween: true },
 	//
 	// 		'react',
-	// 		'next',
-	// 		'expo',
 	// 		'external',
 	//
 	// 		{ newlinesBetween: true },
-	//
-	// 		'moon-api',
-	// 		'moon-auth',
-	// 		'moon-db',
-	// 		'moon-i18n',
-	// 		'moon-ui',
-	// 		'moon-validators',
-	// 		'moon-mock',
-	// 		'moon-tsconfig',
-	// 		'moon-oxlint',
-	// 		'moon-eslint',
-	// 		'moon-oxfmt',
-	// 		'moon-prettier',
-	// 		'moon-tailwind',
-	// 		'moon-github',
-	// 		'moon',
 	//
 	// 		{ newlinesBetween: true },
 	//
@@ -300,24 +148,14 @@ export const baseConfig: OxfmtConfig = {
 	//
 	// 		{ newlinesBetween: true },
 	//
-	// 		'core-types',
 	// 		'package-types',
-	// 		'core-env',
-	// 		'core',
-	// 		'corex',
 	// 		'constants',
-	// 		'components-ui',
+	// 		'components-dom',
 	// 		'components',
 	// 		'db-env',
-	// 		'auth-env',
 	// 		'ui-env',
 	// 		'validators-env',
-	// 		'hooks',
-	// 		'hooksx',
-	// 		'lib-utils',
-	// 		'lib',
-	// 		'auth',
-	// 		'trpc',
+	// 		'utils',
 	// 		'query',
 	// 		'router',
 	//
@@ -326,12 +164,7 @@ export const baseConfig: OxfmtConfig = {
 	// 		// import p from 'poooooop';//these two are for test import sorting only
 	//
 	// 		// 'boooooob',
-	// 		'layouts',
-	// 		'templates',
-	// 		'pages',
 	// 		'uikit',
-	// 		'spacekit',
-	// 		'styles',
 	// 		'internal-hash',
 	// 		// { newlinesBetween: true },
 	// 		// "internal",

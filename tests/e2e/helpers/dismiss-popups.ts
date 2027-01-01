@@ -1,4 +1,4 @@
-import { browser } from "@wdio/globals";
+// import { browser } from "@wdio/globals";
 
 /**
  * Dismiss blocking popups (e.g. onboarding notices) if present.
@@ -6,17 +6,18 @@ import { browser } from "@wdio/globals";
  * this is a fallback when notices still appear.
  */
 export async function dismissBlockingPopups(): Promise<void> {
-  await browser.pause(500);
-  const dismissed = await browser.execute(() => {
-    const notice = document.querySelector(".ddc_pb_notice");
-    if (notice) {
-      const dismissBtn = notice.querySelector("button");
-      if (dismissBtn instanceof HTMLElement) {
-        dismissBtn.click();
-        return true;
-      }
-    }
-    return false;
-  });
-  if (dismissed) await browser.pause(300);
+  const notice = await $(".ddc_pb_notice");
+
+  try {
+    await notice.waitForExist({ timeout: 500 });
+  } catch {
+    return;
+  }
+
+  const dismissButton = await notice.$("button");
+
+  if (await dismissButton.isExisting()) {
+    await dismissButton.click();
+    await notice.waitForExist({ reverse: true, timeout: 3000 });
+  }
 }
